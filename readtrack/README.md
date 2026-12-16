@@ -7,8 +7,9 @@ Aplicação web leve para cadastrar livros e acompanhar o progresso de leitura.
 - Cadastro, edição e exclusão de livros.
 - Pesquisa bibliográfica por título, autor ou ISBN.
 - Google Books como fonte principal e Open Library como alternativa automática quando a pesquisa principal não retorna resultados.
-- Pré-preenchimento de título, autor, número de páginas, ISBN, editora e capa.
-- Revisão manual dos dados antes de salvar.
+- Consulta bibliográfica com botão em destaque na tela de cadastro.
+- Resultados com capa, título, autor, editora, ano, ISBN, número de páginas e sinopse, conforme a disponibilidade da fonte.
+- Pré-preenchimento dos dados bibliográficos e da sinopse, com possibilidade de revisão e edição manual antes de salvar.
 - Cadastro manual disponível mesmo quando as APIs não respondem.
 - Capas exibidas nos cartões da biblioteca, quando disponíveis.
 - Atualização rápida da página atual e cálculo automático do progresso.
@@ -50,10 +51,16 @@ Os dados da biblioteca ficam no armazenamento local do navegador e na origem em 
 
 Limpar os dados do site pode apagar a biblioteca. Use a exportação JSON para manter uma cópia de segurança.
 
+## Evolução planejada
+
+Uma próxima etapa poderá incluir um recomendador guiado de livros. A ideia é conduzir o leitor por perguntas curtas sobre gêneros, temas de interesse, estilo narrativo, extensão desejada, ritmo de leitura e livros/autores já apreciados. As respostas poderão gerar sugestões justificadas a partir dos metadados bibliográficos, mantendo a consulta e o cadastro manual como recursos independentes. Esse recurso ainda não está implementado.
+
 ## Limitações conhecidas
 
 - Não há conta de usuário nem sincronização em nuvem.
 - O progresso é registrado pela página atual, sem histórico detalhado de sessões.
+- A sinopse depende dos metadados disponibilizados pelo Google Books ou pela Open Library; alguns registros oferecem apenas informações bibliográficas básicas.
+- Ainda não há mecanismo de recomendação personalizada de livros.
 - Os resultados bibliográficos podem variar conforme a edição e a cobertura dos catálogos.
 - Não há importação de backups nesta versão.
 
