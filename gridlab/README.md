@@ -18,6 +18,9 @@ Planilha web gratuita, estática e executada no navegador.
 - Preferências de formatação salvas automaticamente no navegador.
 - Salvamento automático local via localStorage.
 
+## Guia de Fórmulas
+A interface inclui uma aba separada com explicações simples, exemplos prontos para copiar, operadores de comparação e referências de células.
+
 ## Exemplos de fórmulas
 - `=SE(A1>=7;"Aprovado";"Revisar")`
 - `=PROCV(E2;A2:C20;3;FALSO)`
