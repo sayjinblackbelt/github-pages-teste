@@ -30,6 +30,25 @@
           <div class="section-heading"><div><p class="eyebrow">DADOS DA PRODUÇÃO</p><h2>Configure sua impressão</h2></div><span class="step-mark">01</span></div>
           <form id="costForm">
             <fieldset>
+              <legend><span class="field-icon">◇</span> Produto</legend>
+              <div class="form-grid">
+                <label>Categoria
+                  <select id="productType" required>
+                    <option value="piece">Peça comum</option>
+                    <option value="keychain">Chaveiro</option>
+                  </select>
+                </label>
+                <label>Configuração de cores
+                  <select id="colorType" required>
+                    <option value="single">Cor única</option>
+                    <option value="multi">Colorida</option>
+                  </select>
+                </label>
+              </div>
+              <p class="field-help">O PrintCost aplicará automaticamente o preço mínimo definido para essa combinação.</p>
+            </fieldset>
+
+            <fieldset>
               <legend><span class="field-icon">▤</span> Filamento</legend>
               <div class="form-grid">
                 <label>Preço do rolo (R$)<input id="spoolPrice" type="number" min="0" step="0.01" value="89.90" required></label>
@@ -48,6 +67,7 @@
                 <label>Minutos adicionais<input id="printMinutes" type="number" min="0" max="59" step="1" value="30" required></label>
               </div>
               <p class="field-help">Use uma estimativa da potência média durante a impressão, não necessariamente a potência máxima da fonte.</p>
+              <div class="machine-rate"><span>Utilização da máquina</span><strong>R$ 3,00 por hora</strong><small>Custo operacional fixo da Bambu Lab A1 Combo, somado à energia.</small></div>
             </fieldset>
 
             <fieldset>
@@ -71,11 +91,12 @@
           <div class="price-card">
             <span class="result-label">Preço de venda sugerido</span>
             <strong id="suggestedPrice">R$ 0,00</strong>
-            <span class="result-note">Com a margem configurada</span>
+            <span class="result-note" id="priceNote">Com a margem configurada</span>
           </div>
           <div class="breakdown">
             <div class="breakdown-row"><span>Filamento</span><strong id="materialResult">R$ 0,00</strong></div>
             <div class="breakdown-row"><span>Energia elétrica</span><strong id="energyResult">R$ 0,00</strong></div>
+            <div class="breakdown-row"><span>Utilização da máquina</span><strong id="machineResult">R$ 0,00</strong></div>
             <div class="breakdown-row"><span>Outros custos</span><strong id="extraResult">R$ 0,00</strong></div>
             <div class="breakdown-row total"><span>Custo total</span><strong id="totalCost">R$ 0,00</strong></div>
           </div>
