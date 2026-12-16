@@ -328,7 +328,8 @@
   els.resetButton.addEventListener('click', resetTimer);
   els.settingsOpen.addEventListener('click', openSettings);
   els.settingsForm.addEventListener('submit', saveSettings);
-  els.exportCsv.addEventListener('click', () => exportHistory('csv'));\n  els.exportJson.addEventListener('click', () => exportHistory('json'));
+  els.exportCsv.addEventListener('click', () => exportHistory('csv'));
+  els.exportJson.addEventListener('click', () => exportHistory('json'));
 
   document.addEventListener('keydown', (event) => {
     if (event.code !== 'Space' || event.repeat || event.target.matches('input, textarea, button, select')) return;
