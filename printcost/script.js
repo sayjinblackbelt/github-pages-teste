@@ -68,7 +68,10 @@
     catch(error){$("formError").textContent=error.message;}
   }
   $("costForm").addEventListener("submit",event=>{event.preventDefault();update();});
-  fields.forEach(id=>$(id).addEventListener("input",update));
+  fields.forEach(id=>{
+    $(id).addEventListener("input",update);
+    if($(id).tagName==="SELECT")$(id).addEventListener("change",update);
+  });
   $("costForm").addEventListener("reset",()=>{
     setTimeout(()=>{
       fields.forEach(id=>$(id).value=defaults[id]);
