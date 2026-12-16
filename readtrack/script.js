@@ -105,7 +105,10 @@
     return {title:v.title||"",author:(v.authors||[]).join(", "),total:Number.isInteger(v.pageCount)?v.pageCount:"",isbn,publisher:v.publisher||"",coverUrl:safeImage(image.replace(/^http:/i,"https:")),source:"Google Books",sourceUrl:v.infoLink||""};
   }
   function normalizeOpenLibrary(item) {
-    const isbn=item.isbn?.[0]||"", cover=item.cover_i?("https://covers.openlibrary.org/b/id/"+encodeURIComponent(item.cover_i)+"-M.jpg?default=false"):"";
+    const isbn=item.isbn?.[0]||"";
+    const cover=item.cover_i
+      ? "https://covers.openlibrary.org/b/id/"+encodeURIComponent(item.cover_i)+"-M.jpg?default=false"
+      : (isbn ? "https://covers.openlibrary.org/b/isbn/"+encodeURIComponent(isbn)+"-M.jpg?default=false" : "");
     return {title:item.title||"",author:(item.author_name||[]).join(", "),total:Number.isInteger(item.number_of_pages_median)?item.number_of_pages_median:"",isbn,publisher:"",coverUrl:safeImage(cover),source:"Open Library",sourceUrl:item.key?"https://openlibrary.org"+item.key:""};
   }
   function renderLookupResults() {
@@ -120,28 +123,56 @@
   async function searchBooks() {
     const query=el.lookup.value.trim();
     if(query.length<2){el.lookupStatus.textContent="Digite pelo menos 2 caracteres.";return;}
-    el.lookupBtn.disabled=true;el.lookupBtn.textContent="Buscando…";el.lookupStatus.className="lookup-status";el.lookupStatus.textContent="Consultando Google Books…";el.lookupResults.innerHTML="";searchResults=[];
+    el.lookupBtn.disabled=true;el.lookupBtn.textContent="Buscando…";
+    el.lookupStatus.className="lookup-status";el.lookupStatus.textContent="Consultando Google Books…";el.lookupResults.innerHTML="";searchResults=[];
+    let googleError=false, openLibraryError=false;
     try {
       const googleUrl="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(query)+"&maxResults=10&printType=books";
       const response=await fetch(googleUrl);
-      if(!response.ok) throw new Error("Google Books indisponível");
+      if(!response.ok) throw new Error("Google Books HTTP "+response.status);
       const data=await response.json();
+      if(data.error) throw new Error(data.error.message||"Google Books retornou erro");
       searchResults=(data.items||[]).map(normalizeGoogle).filter(b=>b.title);
-      if(searchResults.length) {
-        el.lookupStatus.textContent="Resultados do Google Books. Confira a edição e selecione o livro correto.";
-      } else {
-        el.lookupStatus.textContent="Sem resultados no Google Books. Consultando Open Library…";
-        const fallback=await fetch("https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&limit=10");
-        if(!fallback.ok) throw new Error("Open Library indisponível");
-        const data2=await fallback.json();
-        searchResults=(data2.docs||[]).map(normalizeOpenLibrary).filter(b=>b.title);
-        el.lookupStatus.textContent=searchResults.length?"Resultados da Open Library. Confira a edição e selecione o livro correto.":"Nenhum resultado encontrado. Você pode cadastrar o livro manualmente.";
-      }
-      renderLookupResults();
     } catch(error) {
+      googleError=true;
+    }
+
+    // A Open Library também é consultada quando o Google falha ou não fornece capas.
+    const needsFallback=googleError || !searchResults.length || !searchResults.some(book=>book.coverUrl);
+    if(needsFallback) {
+      el.lookupStatus.textContent=googleError
+        ? "Google Books indisponível ou com limite de consultas. Tentando Open Library…"
+        : (searchResults.length ? "Buscando capas e edições complementares na Open Library…" : "Sem resultados no Google Books. Tentando Open Library…");
+      try {
+        const fallback=await fetch("https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&limit=10");
+        if(!fallback.ok) throw new Error("Open Library HTTP "+fallback.status);
+        const data2=await fallback.json();
+        const openResults=(data2.docs||[]).map(normalizeOpenLibrary).filter(b=>b.title);
+        if(googleError || !searchResults.length) searchResults=openResults;
+        else {
+          const known=new Set(searchResults.map(b=>(b.title+"|"+b.author).toLocaleLowerCase("pt-BR")));
+          for(const item of openResults) {
+            const key=(item.title+"|"+item.author).toLocaleLowerCase("pt-BR");
+            if(!known.has(key) && (item.coverUrl || searchResults.length<10)) searchResults.push(item);
+          }
+          searchResults=searchResults.slice(0,15);
+        }
+      } catch(error) {
+        openLibraryError=true;
+      }
+    }
+
+    if(searchResults.length) {
+      const sources=[...new Set(searchResults.map(b=>b.source))].join(" + ");
+      el.lookupStatus.textContent="Resultados: "+sources+". Confira a edição antes de selecionar.";
+    } else if(googleError && openLibraryError) {
       el.lookupStatus.className="lookup-status error";
-      el.lookupStatus.textContent="Não foi possível consultar as fontes agora. Verifique sua conexão ou preencha os dados manualmente.";
-    } finally {el.lookupBtn.disabled=false;el.lookupBtn.textContent="Pesquisar";}
+      el.lookupStatus.textContent="As duas fontes estão indisponíveis no momento. Tente novamente mais tarde ou cadastre o livro manualmente.";
+    } else {
+      el.lookupStatus.textContent="Nenhum resultado encontrado. Você pode cadastrar o livro manualmente.";
+    }
+    renderLookupResults();
+    el.lookupBtn.disabled=false;el.lookupBtn.textContent="Pesquisar";
   }
 
   $("addBookBtn").addEventListener("click",()=>openForm());
