@@ -4,35 +4,54 @@ Aplicação web leve para cadastrar livros e acompanhar o progresso de leitura.
 
 ## Funcionalidades
 
-- Cadastro e edição de livros (título, autor, total de páginas e página atual).
-- Atualização rápida da página atual.
-- Cálculo automático do percentual de progresso.
+- Cadastro, edição e exclusão de livros.
+- Pesquisa bibliográfica por título, autor ou ISBN.
+- Google Books como fonte principal e Open Library como alternativa automática quando a pesquisa principal não retorna resultados.
+- Pré-preenchimento de título, autor, número de páginas, ISBN, editora e capa.
+- Revisão manual dos dados antes de salvar.
+- Cadastro manual disponível mesmo quando as APIs não respondem.
+- Capas exibidas nos cartões da biblioteca, quando disponíveis.
+- Atualização rápida da página atual e cálculo automático do progresso.
 - Separação entre livros em andamento e concluídos.
-- Busca por título ou autor e filtros da biblioteca.
-- Indicadores gerais: livros cadastrados, leituras ativas, concluídos e páginas registradas.
-- Persistência local com `localStorage`.
-- Exportação da biblioteca em JSON.
+- Busca local, filtros e indicadores gerais.
+- Persistência no navegador com `localStorage`.
+- Exportação da biblioteca em JSON, incluindo os metadados bibliográficos.
 
 ## Tecnologias
 
 HTML5, CSS3 e JavaScript puro. Sem frameworks, backend ou dependências de execução.
 
+## Fontes bibliográficas
+
+- Google Books API: https://developers.google.com/books/docs/v1/using
+- Open Library Search API: https://openlibrary.org/dev/docs/api/search
+- Open Library Covers API: https://openlibrary.org/dev/docs/api/covers
+
+As consultas são feitas diretamente pelo navegador. Os dados e as imagens de capa são fornecidos pelas fontes externas; o ReadTrack armazena no navegador os metadados selecionados e o endereço da imagem, não uma cópia da imagem.
+
+A disponibilidade de metadados, capas e número de páginas depende da edição catalogada em cada serviço. Sempre confira se o resultado corresponde à edição que está lendo. Se uma fonte estiver indisponível, o cadastro manual continua funcionando.
+
+A Open Library solicita uso responsável, com baixo volume de requisições e respeito às suas políticas: https://openlibrary.org/developers/api
+
 ## Executar localmente
 
 Abra `index.html` em um navegador moderno. Para publicar, habilite GitHub Pages apontando para a branch `main` e mantenha a pasta `readtrack/` no repositório.
 
-URL esperada neste repositório:
+URL publicada:
 https://sayjinblackbelt.github.io/github-pages-teste/readtrack/
 
 ## Armazenamento e privacidade
 
-Os dados são armazenados no navegador e na origem em que a aplicação é aberta. Eles não são sincronizados entre dispositivos ou navegadores. Limpar os dados do site pode apagar a biblioteca; use a exportação JSON para manter uma cópia de segurança.
+Os dados da biblioteca ficam no armazenamento local do navegador e na origem em que a aplicação é aberta. Não há conta de usuário nem sincronização entre dispositivos. As pesquisas bibliográficas enviam o termo digitado diretamente à API consultada (Google Books ou Open Library).
 
-## Limitações da versão 1.0
+Limpar os dados do site pode apagar a biblioteca. Use a exportação JSON para manter uma cópia de segurança.
+
+## Limitações conhecidas
 
 - Não há conta de usuário nem sincronização em nuvem.
 - O progresso é registrado pela página atual, sem histórico detalhado de sessões.
-- A importação de backups e relatórios avançados ficam para versões futuras.
+- Os resultados bibliográficos podem variar conforme a edição e a cobertura dos catálogos.
+- Não há importação de backups nesta versão.
 
 ---
-ReadTrack 1.0 · Projeto independente de leitura
+ReadTrack 1.1 · Pesquisa bibliográfica integrada
