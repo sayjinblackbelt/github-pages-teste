@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="VectorLab — editor vetorial gratuito no navegador.">
+<title>VectorLab — Editor Vetorial</title>
+<link rel="stylesheet" href="style.css"><script defer src="script.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark">V</span><span>Vector<span class="brand-accent">Lab</span></span></a>
+  <span class="top-tag">EDITOR VETORIAL · SVG NATIVO</span>
+  <div class="file-actions">
+    <button class="button ghost" id="newBtn">Novo</button>
+    <button class="button ghost" id="openBtn">Abrir SVG</button><input id="openInput" type="file" accept=".svg,image/svg+xml" hidden>
+    <button class="button ghost" id="saveBtn">Salvar SVG</button>
+    <button class="button primary" id="pngBtn">Exportar PNG</button>
+  </div>
+</header>
+<main class="workspace">
+  <section class="document-bar">
+    <div class="document-name"><span class="live-dot"></span><input id="docName" value="Meu projeto" aria-label="Nome do projeto"><span class="save-label" id="saveStatus">Salvo neste navegador</span></div>
+    <div class="document-settings"><label>Largura <input id="docWidth" type="number" min="100" max="5000" value="1200"></label><label>Altura <input id="docHeight" type="number" min="100" max="5000" value="800"></label><button class="button small" id="applySize">Aplicar tamanho</button></div>
+  </section>
+  <section class="editor-layout">
+    <aside class="tool-panel">
+      <div class="panel-label">FERRAMENTAS</div>
+      <div class="tool-grid">
+        <button class="tool active" data-tool="select" title="Selecionar (V)"><span>↖</span><small>Selecionar</small></button>
+        <button class="tool" data-tool="rect" title="Retângulo (R)"><span>▭</span><small>Retângulo</small></button>
+        <button class="tool" data-tool="ellipse" title="Elipse (E)"><span>◯</span><small>Elipse</small></button>
+        <button class="tool" data-tool="line" title="Linha (L)"><span>／</span><small>Linha</small></button>
+        <button class="tool" data-tool="polygon" title="Polígono (P)"><span>⬡</span><small>Polígono</small></button>
+        <button class="tool" data-tool="text" title="Texto (T)"><span>T</span><small>Texto</small></button>
+      </div>
+      <div class="panel-label tool-hint" id="toolHint">Selecione e mova objetos na prancheta.</div>
+    </aside>
+    <section class="canvas-area">
+      <div class="canvas-toolbar">
+        <div class="history-actions"><button id="undoBtn" class="icon-btn" title="Desfazer (Ctrl+Z)">↶</button><button id="redoBtn" class="icon-btn" title="Refazer (Ctrl+Y)">↷</button><span class="toolbar-divider"></span><button id="duplicateBtn" class="icon-btn" title="Duplicar">⧉</button><button id="deleteBtn" class="icon-btn danger" title="Excluir">⌫</button></div>
+        <div class="zoom-actions"><button id="zoomOut" class="icon-btn">−</button><span id="zoomLabel">100%</span><button id="zoomIn" class="icon-btn">＋</button><button id="fitBtn" class="button small">Ajustar</button><label class="grid-toggle"><input id="showGrid" type="checkbox"> Grade</label></div>
+      </div>
+      <div class="canvas-viewport" id="viewport">
+        <div class="artboard-wrap" id="artboardWrap">
+          <svg id="artboard" xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Prancheta de desenho">
+            <rect id="pageBackground" x="0" y="0" width="1200" height="800" fill="#ffffff" pointer-events="none"/>
+            <g id="objects"></g><g id="selectionLayer" pointer-events="none"></g>
+          </svg>
+        </div>
+      </div>
+      <div class="statusbar"><span id="selectionInfo">Nenhum objeto selecionado</span><span id="canvasSize">1200 × 800 px</span></div>
+    </section>
+    <aside class="properties-panel">
+      <section class="property-section">
+        <div class="section-heading"><h2>Propriedades</h2><span class="section-mark">01</span></div>
+        <p class="empty-selection" id="emptySelection">Selecione um objeto para editar suas propriedades.</p>
+        <div id="objectProperties" hidden>
+          <label class="field-label">Nome do objeto<input id="objectName" type="text"></label>
+          <div class="field-row"><label class="field-label">Preenchimento<input id="fillColor" type="color" value="#6c63ff"></label><label class="field-label">Contorno<input id="strokeColor" type="color" value="#25243a"></label></div>
+          <label class="field-label">Espessura do contorno <output id="strokeValue">2 px</output><input id="strokeWidth" type="range" min="0" max="40" value="2"></label>
+          <label class="field-label">Opacidade <output id="opacityValue">100%</output><input id="opacity" type="range" min="0" max="100" value="100"></label>
+          <div class="field-row"><label class="field-label">X<input id="posX" type="number" step="1"></label><label class="field-label">Y<input id="posY" type="number" step="1"></label></div>
+          <div class="field-row"><label class="field-label">Largura<input id="objWidth" type="number" min="1"></label><label class="field-label">Altura<input id="objHeight" type="number" min="1"></label></div>
+          <button id="applyGeometry" class="button full">Aplicar dimensões</button>
+        </div>
+      </section>
+      <section class="property-section layers-section">
+        <div class="section-heading"><h2>Objetos</h2><span class="section-mark" id="layerCount">0</span></div>
+        <div id="layersList" class="layers-list"><p class="empty-selection">Ainda não há objetos.</p></div>
+        <div class="layer-actions"><button id="raiseBtn" class="button small">Trazer à frente</button><button id="lowerBtn" class="button small">Enviar atrás</button></div>
+      </section>
+      <section class="property-section help-section"><strong>Atalhos</strong><p><kbd>V</kbd> Seleção · <kbd>R</kbd> Retângulo · <kbd>E</kbd> Elipse</p><p><kbd>Del</kbd> Excluir · <kbd>Ctrl+Z</kbd> Desfazer</p></section>
+    </aside>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer><span>VectorLab <b>•</b> MVP 1.0</span><span>Seus projetos são processados localmente no navegador.</span><span>SVG · PNG</span></footer>
+</body></html>
