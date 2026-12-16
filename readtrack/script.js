@@ -8,7 +8,7 @@
     notes:$("notesInput"),id:$("bookId"),error:$("formError"),toast:$("toast"),
     lookup:$("lookupInput"),lookupBtn:$("lookupBtn"),lookupStatus:$("lookupStatus"),
     lookupResults:$("lookupResults"),isbn:$("isbnInput"),publisher:$("publisherInput"),
-    selected:$("selectedBook"),selectedCover:$("selectedCover"),selectedSource:$("selectedSource")
+    selected:$("selectedBook"),selectedCover:$("selectedCover"),selectedSource:$("selectedSource"),synopsis:$("synopsisInput")
   };
   let books = loadBooks(), activeFilter = "all", toastTimer, searchResults = [], selectedMetadata = null;
 
@@ -91,7 +91,7 @@
     el.form.reset();el.error.textContent="";resetLookup();
     el.id.value=book?.id||"";el.title.value=book?.title||"";el.author.value=book?.author||"";
     el.total.value=book?.total??"";el.current.value=book?.current??0;el.notes.value=book?.notes||"";
-    el.isbn.value=book?.isbn||"";el.publisher.value=book?.publisher||"";
+    el.isbn.value=book?.isbn||"";el.publisher.value=book?.publisher||"";el.synopsis.value=book?.synopsis||"";
     if (book?.coverUrl || book?.source) showSelected({coverUrl:safeImage(book.coverUrl),source:book.source||"Cadastro anterior"});
     $("dialogTitle").textContent=book?"Editar livro":"Adicionar livro";
     el.dialog.showModal();el.title.focus();
@@ -102,22 +102,24 @@
     const v=item.volumeInfo||{}, ids=v.industryIdentifiers||[];
     const isbn=(ids.find(x=>x.type==="ISBN_13")||ids.find(x=>x.type==="ISBN_10")||{}).identifier||"";
     const image=v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||"";
-    return {title:v.title||"",author:(v.authors||[]).join(", "),total:Number.isInteger(v.pageCount)?v.pageCount:"",isbn,publisher:v.publisher||"",coverUrl:safeImage(image.replace(/^http:/i,"https:")),source:"Google Books",sourceUrl:v.infoLink||""};
+    return {title:v.title||"",author:(v.authors||[]).join(", "),total:Number.isInteger(v.pageCount)?v.pageCount:"",isbn,publisher:v.publisher||"",publishedDate:v.publishedDate||"",synopsis:v.description||"",coverUrl:safeImage(image.replace(/^http:/i,"https:")),source:"Google Books",sourceUrl:v.infoLink||""};
   }
   function normalizeOpenLibrary(item) {
     const isbn=item.isbn?.[0]||"";
+    const firstSentence=Array.isArray(item.first_sentence)?item.first_sentence.join(" "):String(item.first_sentence||"");
     const cover=item.cover_i
       ? "https://covers.openlibrary.org/b/id/"+encodeURIComponent(item.cover_i)+"-M.jpg?default=false"
       : (isbn ? "https://covers.openlibrary.org/b/isbn/"+encodeURIComponent(isbn)+"-M.jpg?default=false" : "");
-    return {title:item.title||"",author:(item.author_name||[]).join(", "),total:Number.isInteger(item.number_of_pages_median)?item.number_of_pages_median:"",isbn,publisher:"",coverUrl:safeImage(cover),source:"Open Library",sourceUrl:item.key?"https://openlibrary.org"+item.key:""};
+    return {title:item.title||"",author:(item.author_name||[]).join(", "),total:Number.isInteger(item.number_of_pages_median)?item.number_of_pages_median:"",isbn,publisher:(item.publisher||[])[0]||"",publishedDate:item.first_publish_year?String(item.first_publish_year):"",synopsis:firstSentence,coverUrl:safeImage(cover),source:"Open Library",sourceUrl:item.key?"https://openlibrary.org"+item.key:""};
   }
   function renderLookupResults() {
     if (!searchResults.length) {el.lookupResults.innerHTML="";return;}
     el.lookupResults.innerHTML=searchResults.map((b,i)=>{
       const cover=safeImage(b.coverUrl);
       const image=cover?`<img src="${escapeHTML(cover)}" alt="" loading="lazy">`:'<div class="lookup-placeholder" aria-hidden="true">▤</div>';
-      const details=[b.author,b.publisher,b.total?b.total+" páginas":"",b.source].filter(Boolean).join(" · ");
-      return `<article class="lookup-result">${image}<div class="lookup-result-info"><strong>${escapeHTML(b.title)}</strong><span>${escapeHTML(details)}</span></div><button type="button" class="secondary-button" data-use-result="${i}">Usar este</button></article>`;
+      const details=[b.author,b.publisher,b.publishedDate,b.total?b.total+" páginas":"",b.isbn?"ISBN "+b.isbn:"",b.source].filter(Boolean).join(" · ");
+      const synopsis=b.synopsis?`<span class="result-synopsis">${escapeHTML(b.synopsis)}</span>":"<span class="result-synopsis">Sinopse não disponível nesta fonte.</span>";
+      return `<article class="lookup-result">${image}<div class="lookup-result-info"><strong>${escapeHTML(b.title)}</strong><span class="result-meta">${escapeHTML(details)}</span>${synopsis}</div><button type="button" class="secondary-button" data-use-result="${i}">Selecionar</button></article>`;
     }).join("");
   }
   async function searchBooks() {
@@ -144,7 +146,7 @@
         ? "Google Books indisponível ou com limite de consultas. Tentando Open Library…"
         : (searchResults.length ? "Buscando capas e edições complementares na Open Library…" : "Sem resultados no Google Books. Tentando Open Library…");
       try {
-        const fallback=await fetch("https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&limit=10");
+        const fallback=await fetch("https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&limit=10&fields=title,author_name,number_of_pages_median,isbn,publisher,first_publish_year,first_sentence,cover_i,key");
         if(!fallback.ok) throw new Error("Open Library HTTP "+fallback.status);
         const data2=await fallback.json();
         const openResults=(data2.docs||[]).map(normalizeOpenLibrary).filter(b=>b.title);
@@ -185,7 +187,7 @@
     const button=event.target.closest("[data-use-result]");if(!button)return;
     const book=searchResults[Number(button.dataset.useResult)];if(!book)return;
     el.title.value=book.title;el.author.value=book.author;el.total.value=book.total||"";
-    el.isbn.value=book.isbn;el.publisher.value=book.publisher;showSelected(book);
+    el.isbn.value=book.isbn;el.publisher.value=book.publisher;el.synopsis.value=book.synopsis||"";showSelected(book);
     el.lookupStatus.textContent="Dados preenchidos. Revise as informações antes de salvar.";
   });
   $("clearSelected").addEventListener("click",()=>{selectedMetadata={coverUrl:"",source:"",sourceUrl:""};el.selected.hidden=true;el.selectedCover.removeAttribute("src");});
@@ -202,7 +204,7 @@
     if(!Number.isInteger(current)||current<0||current>total){el.error.textContent="A página atual deve estar entre 0 e o total de páginas.";el.current.focus();return;}
     const existing=findBook(el.id.value),meta=selectedMetadata||{};
     const record={id:existing?.id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),title,author,total,current,notes:el.notes.value.trim(),
-      isbn:el.isbn.value.trim(),publisher:el.publisher.value.trim(),coverUrl:meta.coverUrl??existing?.coverUrl??"",source:meta.source??existing?.source??"",sourceUrl:meta.sourceUrl??existing?.sourceUrl??"",
+      isbn:el.isbn.value.trim(),publisher:el.publisher.value.trim(),synopsis:el.synopsis.value.trim(),publishedDate:meta.publishedDate??existing?.publishedDate??"",coverUrl:meta.coverUrl??existing?.coverUrl??"",source:meta.source??existing?.source??"",sourceUrl:meta.sourceUrl??existing?.sourceUrl??"",
       createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     if(existing)books=books.map(b=>b.id===existing.id?record:b);else books.push(record);
     save();render();closeForm();notify(existing?"Livro atualizado.":"Livro adicionado à biblioteca.");
