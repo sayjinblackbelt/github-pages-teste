@@ -1,4 +1,4 @@
-# GridLab — MVP 1.0
+# GridLab — MVP 1.1
 
 Planilha web gratuita, estática e executada no navegador.
 
@@ -9,9 +9,20 @@ Planilha web gratuita, estática e executada no navegador.
 - Exportação de todas as abas para Excel (.xlsx).
 - Exportação da aba ativa para CSV.
 - Fórmulas básicas: operações aritméticas e referências de células.
-- Funções: SOMA, MÉDIA, MÍNIMO, MÁXIMO e CONT.NÚM (também aliases em inglês).
+- Funções: SOMA, MÉDIA, MÍNIMO, MÁXIMO, CONT.NÚM, SE, PROCV, CONT.SE e SOMASE (também aliases em inglês).
+- Comparações lógicas: =, <>, !=, <, >, <= e >=.
+- Critérios de texto e numéricos em CONT.SE e SOMASE.
+- PROCV com busca exata por padrão e busca aproximada opcional com VERDADEIRO.
 - Negrito e alinhamento central por célula.
 - Salvamento automático local via localStorage.
+
+## Exemplos de fórmulas
+- `=SE(A1>=7;"Aprovado";"Revisar")`
+- `=PROCV(E2;A2:C20;3;FALSO)`
+- `=CONT.SE(B2:B20;"Aprovado")`
+- `=SOMASE(A2:A20;">10";B2:B20)`
+
+As fórmulas são uma implementação simplificada: não há compatibilidade integral com a linguagem de fórmulas do Excel.
 
 ## Uso
 Abra o endereço do GitHub Pages, edite as células, ou use **Abrir arquivo** para carregar uma planilha existente. Use **Exportar Excel** para baixar um arquivo .xlsx.
