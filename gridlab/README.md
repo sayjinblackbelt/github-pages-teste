@@ -48,3 +48,7 @@ https://sayjinblackbelt.github.io/github-pages-teste/gridlab/
 
 ## Tecnologia
 HTML, CSS, JavaScript e SheetJS Community Edition para leitura/gravação de arquivos de planilha.
+
+
+### Abas de planilha
+Use **＋ Nova aba** ao lado das abas inferiores para criar páginas dentro do mesmo arquivo. Cada aba mantém seus próprios dados e formatação; clique no nome para alternar entre elas. As abas são salvas no navegador e incluídas na exportação Excel. É possível criar várias abas; o limite de cinco aplica-se apenas às áreas principais de navegação do aplicativo.
