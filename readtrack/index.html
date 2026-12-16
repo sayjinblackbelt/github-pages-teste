@@ -46,9 +46,9 @@
       <div class="modal-heading"><div><p class="eyebrow">BIBLIOTECA PESSOAL</p><h2 id="dialogTitle">Adicionar livro</h2></div><button type="button" class="close-button" id="closeDialog" aria-label="Fechar">×</button></div>
       <input type="hidden" id="bookId">
       <section class="book-lookup" aria-label="Pesquisar livro na internet">
-        <p class="lookup-title">Encontrar dados e capa automaticamente</p>
-        <div class="lookup-row"><input id="lookupInput" type="search" placeholder="Título, autor ou ISBN" aria-label="Pesquisar livro"><button type="button" class="primary-button" id="lookupBtn">Pesquisar</button></div>
-        <p class="lookup-hint">Google Books primeiro; Open Library como alternativa. Você pode preencher tudo manualmente.</p>
+        <div class="lookup-heading"><div><p class="eyebrow">DESCOBERTA</p><p class="lookup-title">Consultar livros</p><p class="lookup-description">Encontre edições, capas, informações bibliográficas e sinopses.</p></div><span class="lookup-icon" aria-hidden="true">⌕</span></div>
+        <div class="lookup-row"><input id="lookupInput" type="search" placeholder="Digite título, autor ou ISBN" aria-label="Pesquisar livro"><button type="button" class="primary-button lookup-button" id="lookupBtn"><span aria-hidden="true">⌕</span> Consultar livros</button></div>
+        <p class="lookup-hint">Busca no Google Books e na Open Library. O cadastro manual continua disponível.</p>
         <div id="lookupStatus" class="lookup-status" role="status" aria-live="polite"></div>
         <div id="lookupResults" class="lookup-results"></div>
       </section>
@@ -64,6 +64,7 @@
         <label>ISBN <span class="optional">(opcional)</span><input id="isbnInput" maxlength="20" placeholder="978..."></label>
         <label>Editora <span class="optional">(opcional)</span><input id="publisherInput" maxlength="100" placeholder="Editora"></label>
       </div>
+      <label>Sinopse <span class="optional">(opcional)</span><textarea id="synopsisInput" rows="3" maxlength="3000" placeholder="A sinopse será preenchida quando a fonte bibliográfica disponibilizar essa informação."></textarea></label>
       <label>Observações <span class="optional">(opcional)</span><textarea id="notesInput" name="notes" rows="3" maxlength="500" placeholder="Anotações sobre a leitura..."></textarea></label>
       <p class="form-error" id="formError" role="alert"></p>
       <div class="modal-actions"><button type="button" class="secondary-button" id="cancelDialog">Cancelar</button><button type="submit" class="primary-button">Salvar livro</button></div>
