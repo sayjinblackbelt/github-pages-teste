@@ -157,7 +157,7 @@
     el.isbn.value=book.isbn;el.publisher.value=book.publisher;showSelected(book);
     el.lookupStatus.textContent="Dados preenchidos. Revise as informações antes de salvar.";
   });
-  $("clearSelected").addEventListener("click",()=>{selectedMetadata=null;el.selected.hidden=true;el.selectedCover.removeAttribute("src");});
+  $("clearSelected").addEventListener("click",()=>{selectedMetadata={coverUrl:"",source:"",sourceUrl:""};el.selected.hidden=true;el.selectedCover.removeAttribute("src");});
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
     activeFilter=tab.dataset.filter;
     document.querySelectorAll(".tab").forEach(item=>{const selected=item===tab;item.classList.toggle("active",selected);item.setAttribute("aria-selected",String(selected));});
