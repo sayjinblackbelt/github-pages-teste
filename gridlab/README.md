@@ -1,4 +1,4 @@
-# GridLab — MVP 1.1
+# GridLab — MVP 1.2
 
 Planilha web gratuita, estática e executada no navegador.
 
@@ -13,7 +13,9 @@ Planilha web gratuita, estática e executada no navegador.
 - Comparações lógicas: =, <>, !=, <, >, <= e >=.
 - Critérios de texto e numéricos em CONT.SE e SOMASE.
 - PROCV com busca exata por padrão e busca aproximada opcional com VERDADEIRO.
-- Negrito e alinhamento central por célula.
+- Formatação por célula: negrito, alinhamento central, cor de preenchimento, cor do texto e bordas.
+- Formatos de exibição: geral, moeda (R$), porcentagem e data.
+- Preferências de formatação salvas automaticamente no navegador.
 - Salvamento automático local via localStorage.
 
 ## Exemplos de fórmulas
@@ -30,7 +32,7 @@ Abra o endereço do GitHub Pages, edite as células, ou use **Abrir arquivo** pa
 ## Privacidade e limites
 O conteúdo é processado no navegador e salvo no armazenamento local do navegador. Nenhuma conta ou backend é necessário. A biblioteca SheetJS Community Edition é carregada de uma CDN; por isso, a primeira abertura requer conexão à internet. Depois de carregada, a planilha funciona localmente na aba aberta.
 
-O MVP não reproduz integralmente o Excel: macros/VBA, tabelas dinâmicas, gráficos, validações complexas, comentários, estilos avançados, fórmulas externas e recursos proprietários podem não ser preservados. Formatação e fórmulas avançadas de arquivos importados podem sofrer alterações. Sempre mantenha uma cópia do arquivo original.
+O MVP não reproduz integralmente o Excel: macros/VBA, tabelas dinâmicas, gráficos, validações complexas, comentários, estilos avançados, fórmulas externas e recursos proprietários podem não ser preservados. A formatação aplicada no GridLab é mantida no armazenamento local do navegador, mas não é gravada no arquivo Excel exportado pela versão atual da biblioteca SheetJS Community Edition. CSV não preserva formatação. Formatação e fórmulas avançadas de arquivos importados podem sofrer alterações. Sempre mantenha uma cópia do arquivo original.
 
 ## Endereço previsto
 https://sayjinblackbelt.github.io/github-pages-teste/gridlab/
