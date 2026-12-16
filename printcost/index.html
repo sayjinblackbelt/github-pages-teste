@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="PrintCost — calcule custos e preço de venda das suas impressões 3D.">
+  <title>PrintCost — Calculadora de impressão 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PrintCost início"><span class="brand-mark">P</span><span>print<span class="brand-accent">cost</span></span></a>
+      <span class="top-tag">SOTÃO 3D · CALCULADORA</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PRECIFIQUE COM CLAREZA</p>
+          <h1>Da impressão ao <span>preço certo.</span></h1>
+          <p class="hero-copy">Calcule o custo de produção e estime o preço de venda das suas peças impressas em 3D.</p>
+        </div>
+        <div class="hero-symbol" aria-hidden="true">▧</div>
+      </section>
+
+      <div class="workspace">
+        <section class="calculator-panel">
+          <div class="section-heading"><div><p class="eyebrow">DADOS DA PRODUÇÃO</p><h2>Configure sua impressão</h2></div><span class="step-mark">01</span></div>
+          <form id="costForm">
+            <fieldset>
+              <legend><span class="field-icon">▤</span> Filamento</legend>
+              <div class="form-grid">
+                <label>Preço do rolo (R$)<input id="spoolPrice" type="number" min="0" step="0.01" value="89.90" required></label>
+                <label>Peso do rolo (g)<input id="spoolWeight" type="number" min="1" step="1" value="1000" required></label>
+                <label class="full">Filamento utilizado (g)<input id="usedWeight" type="number" min="0" step="0.01" placeholder="Ex.: 45.5" required></label>
+              </div>
+              <p class="field-help">Informe o peso indicado pelo fatiador. O custo do material será calculado proporcionalmente.</p>
+            </fieldset>
+
+            <fieldset>
+              <legend><span class="field-icon">ϟ</span> Energia elétrica</legend>
+              <div class="form-grid">
+                <label>Potência média (W)<input id="printerPower" type="number" min="0" step="1" value="120" required></label>
+                <label>Tarifa de energia (R$/kWh)<input id="energyRate" type="number" min="0" step="0.001" value="0.95" required></label>
+                <label>Horas de impressão<input id="printHours" type="number" min="0" step="1" value="2" required></label>
+                <label>Minutos adicionais<input id="printMinutes" type="number" min="0" max="59" step="1" value="30" required></label>
+              </div>
+              <p class="field-help">Use uma estimativa da potência média durante a impressão, não necessariamente a potência máxima da fonte.</p>
+            </fieldset>
+
+            <fieldset>
+              <legend><span class="field-icon">＋</span> Outros custos e margem</legend>
+              <div class="form-grid">
+                <label>Custos adicionais (R$)<input id="extraCost" type="number" min="0" step="0.01" value="0"></label>
+                <label>Margem desejada (%)<input id="profitMargin" type="number" min="0" max="95" step="0.5" value="30" required></label>
+              </div>
+              <p class="field-help">Inclua embalagem, acabamento ou uma estimativa de manutenção. A margem é calculada sobre o preço final.</p>
+            </fieldset>
+            <div class="form-actions">
+              <button class="secondary-button" type="reset" id="resetBtn">Restaurar valores</button>
+              <button class="primary-button" type="submit">Calcular impressão <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="formError" class="form-error" role="alert"></p>
+          </form>
+        </section>
+
+        <aside class="results-panel" aria-live="polite">
+          <div class="section-heading"><div><p class="eyebrow">RESUMO DO CÁLCULO</p><h2>Resultado estimado</h2></div><span class="step-mark">02</span></div>
+          <div class="price-card">
+            <span class="result-label">Preço de venda sugerido</span>
+            <strong id="suggestedPrice">R$ 0,00</strong>
+            <span class="result-note">Com a margem configurada</span>
+          </div>
+          <div class="breakdown">
+            <div class="breakdown-row"><span>Filamento</span><strong id="materialResult">R$ 0,00</strong></div>
+            <div class="breakdown-row"><span>Energia elétrica</span><strong id="energyResult">R$ 0,00</strong></div>
+            <div class="breakdown-row"><span>Outros custos</span><strong id="extraResult">R$ 0,00</strong></div>
+            <div class="breakdown-row total"><span>Custo total</span><strong id="totalCost">R$ 0,00</strong></div>
+          </div>
+          <div class="profit-card">
+            <div><span class="result-label">Lucro estimado</span><strong id="profitResult">R$ 0,00</strong></div>
+            <div><span class="result-label">Margem</span><strong id="marginResult">0%</strong></div>
+          </div>
+          <div class="time-card"><span class="time-icon">◷</span><div><span class="result-label">Tempo de impressão</span><strong id="timeResult">2h 30min</strong></div></div>
+          <p class="disclaimer">Estimativa operacional. Não inclui automaticamente mão de obra, impostos, taxas de plataforma, falhas ou depreciação. Acrescente esses valores em custos adicionais quando aplicável.</p>
+        </aside>
+      </div>
+    </main>
+    <footer><span>PRINTCOST <span class="footer-dot">•</span> SOTÃO 3D</span><span>Os valores são processados e salvos somente neste navegador.</span></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
