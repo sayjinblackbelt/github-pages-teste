@@ -18,6 +18,9 @@ Planilha web gratuita, estática e executada no navegador.
 - Preferências de formatação salvas automaticamente no navegador.
 - Salvamento automático local via localStorage.
 
+## Guia de Navegação
+A página apresenta um acesso destacado ao guia de navegação no topo, separado das abas de trabalho. O guia explica o uso da Planilha, do Guia de Fórmulas e do Guia de Tabelas, com atalhos diretos para cada área.
+
 ## Guia de Tabelas
 A interface oferece uma aba didática com passos para organizar dados em linhas e colunas, exemplo de tabela e boas práticas. Filtros, ordenação e tabelas estruturadas ainda não fazem parte do editor.
 
