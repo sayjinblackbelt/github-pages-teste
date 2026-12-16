@@ -19,7 +19,7 @@ https://sayjinblackbelt.github.io/github-pages-teste/vectorlab/
 - Exportar PNG.
 - Salvamento automático local no navegador.
 
-## Arquitetura
+## Recursos da etapa 1.1\n\n- Redimensionamento por alças nos cantos.\n- Seleção múltipla com Shift + clique.\n- Movimento, duplicação e exclusão de múltiplos objetos.\n- Alinhamento horizontal e vertical usando o primeiro selecionado como referência.\n- Edição de conteúdo, família, tamanho, negrito e itálico dos textos.\n\n## Arquitetura
 
 - HTML5, CSS3 e JavaScript nativo.
 - SVG como estrutura vetorial e formato principal.
