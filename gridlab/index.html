@@ -3,6 +3,7 @@
 <body>
 <header class="topbar"><a class="brand" href="./"><span class="brand-icon">▦</span> GridLab</a><span class="top-caption">PLANILHAS LIVRES · DIRETO NO NAVEGADOR</span><div class="top-actions"><button id="newFileBtn" class="btn subtle">＋ Nova</button><button id="openBtn" class="btn subtle">Abrir arquivo</button><button id="saveBtn" class="btn primary">⇩ Exportar Excel</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv,.tsv" hidden></div></header>
 <main class="app">
+<section class="navigation-callout" aria-label="Ajuda de navegação"><div class="navigation-icon">?</div><div class="navigation-copy"><strong>Primeira vez no GridLab?</strong><span>Veja onde encontrar cada recurso e como começar.</span></div><button id="openNavigationGuide" class="navigation-button" type="button">Guia de navegação <span aria-hidden="true">→</span></button></section>
 <nav class="main-tabs" aria-label="Áreas do GridLab"><button class="main-tab active" data-view="editor">▦ Planilha</button><button class="main-tab" data-view="guide">Fórmulas</button><button class="main-tab" data-view="tables">Tabelas</button></nav>
 <section class="filebar editor-only"><div><input id="fileName" class="file-name" value="Minha planilha" aria-label="Nome do arquivo"><span id="saveStatus" class="save-status">Salvo neste navegador</span></div><div class="file-tools"><button id="csvBtn" class="btn subtle small">Exportar CSV</button><button id="addSheetBtn" class="btn subtle small">＋ Planilha</button></div></section>
 <section class="toolbar editor-only" aria-label="Ferramentas de edição"><div class="name-box"><input id="cellName" value="A1" aria-label="Endereço da célula"></div><span class="fx" title="Fórmula">fx</span><input id="formulaInput" class="formula-input" placeholder="Digite um valor ou fórmula e pressione Enter" aria-label="Conteúdo da célula"><div class="format-tools"><button id="boldBtn" title="Negrito"><b>B</b></button><button id="alignBtn" title="Alinhar ao centro">≡</button><button id="clearBtn" title="Limpar conteúdo">⌫</button></div></section>
@@ -10,6 +11,16 @@
 <section class="sheet-footer editor-only"><div id="sheetTabs" class="sheet-tabs"></div><div class="grid-status"><span id="selectionStatus">A1</span><span id="sheetSize">100 linhas × 20 colunas</span></div></section>
 <section class="help editor-only"><span class="help-mark">i</span><p><strong>Comece por aqui:</strong> clique em uma célula e digite. Pressione <kbd>Enter</kbd> para confirmar. Para aprender a organizar dados ou usar fórmulas, consulte as abas <strong>Tabelas</strong> e <strong>Fórmulas</strong>.</p></section>
 </main>
+<section id="navigationGuide" class="navigation-guide" hidden>
+<div class="guide-heading"><div><span class="guide-kicker">COMECE POR AQUI</span><h1>Como navegar no GridLab</h1><p>Um roteiro rápido para encontrar os recursos e trabalhar com sua planilha.</p></div><span class="guide-level">Guia rápido</span></div>
+<div class="navigation-steps">
+<article><span class="navigation-step-number">1</span><div><h2>Planilha</h2><p>É o espaço de trabalho. Clique em uma célula, digite um valor ou fórmula e pressione <kbd>Enter</kbd>. Use <strong>Abrir arquivo</strong> para importar e <strong>Exportar Excel</strong> para salvar uma cópia.</p><button class="navigation-link" data-view="editor" type="button">Ir para Planilha →</button></div></article>
+<article><span class="navigation-step-number">2</span><div><h2>Fórmulas</h2><p>Consulte as funções disponíveis, veja exemplos prontos e copie uma fórmula para usar na planilha. Comece por SOMA e MÉDIA.</p><button class="navigation-link" data-view="guide" type="button">Consultar Fórmulas →</button></div></article>
+<article><span class="navigation-step-number">3</span><div><h2>Tabelas</h2><p>Aprenda a organizar informações em colunas e linhas antes de fazer cálculos. Veja um exemplo e boas práticas para evitar erros.</p><button class="navigation-link" data-view="tables" type="button">Aprender sobre Tabelas →</button></div></article>
+</div>
+<div class="navigation-tip"><strong>Dica:</strong> se estiver começando, siga esta ordem: organize os dados em <b>Tabelas</b>, preencha a <b>Planilha</b> e consulte <b>Fórmulas</b> quando precisar fazer cálculos.</div>
+<div class="navigation-actions"><button class="btn primary" data-view="editor" type="button">Começar a usar a planilha</button></div>
+</section>
 <section id="formulaGuide" class="formula-guide" hidden>
 <div class="guide-heading"><div><span class="guide-kicker">CONSULTA RÁPIDA</span><h1>Guia de Fórmulas</h1><p>Consulte a função, entenda para que serve e copie um exemplo para usar na planilha.</p></div><span class="guide-level">Iniciante</span></div>
 <div class="guide-note"><strong>Como usar:</strong> toda fórmula começa com <code>=</code>. Digite a fórmula em uma célula e pressione Enter. Nos exemplos, os argumentos são separados por ponto e vírgula (<code>;</code>).</div>
