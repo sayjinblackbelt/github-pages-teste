@@ -118,7 +118,7 @@
       const cover=safeImage(b.coverUrl);
       const image=cover?`<img src="${escapeHTML(cover)}" alt="" loading="lazy">`:'<div class="lookup-placeholder" aria-hidden="true">▤</div>';
       const details=[b.author,b.publisher,b.publishedDate,b.total?b.total+" páginas":"",b.isbn?"ISBN "+b.isbn:"",b.source].filter(Boolean).join(" · ");
-      const synopsis=b.synopsis?`<span class="result-synopsis">${escapeHTML(b.synopsis)}</span>":"<span class="result-synopsis">Sinopse não disponível nesta fonte.</span>";
+      const synopsis=b.synopsis?`<span class="result-synopsis">${escapeHTML(b.synopsis)}</span>`:"<span class=\"result-synopsis\">Sinopse não disponível nesta fonte.</span>";
       return `<article class="lookup-result">${image}<div class="lookup-result-info"><strong>${escapeHTML(b.title)}</strong><span class="result-meta">${escapeHTML(details)}</span>${synopsis}</div><button type="button" class="secondary-button" data-use-result="${i}">Selecionar</button></article>`;
     }).join("");
   }
