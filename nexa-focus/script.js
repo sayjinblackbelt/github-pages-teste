@@ -18,7 +18,7 @@
     todaySessions: $('todaySessions'), todayMinutes: $('todayMinutes'), goalLabel: $('goalLabel'),
     goalBar: $('goalBar'), settingsDialog: $('settingsDialog'), settingsOpen: $('settingsOpen'),
     settingsForm: $('settingsForm'), focusMinutes: $('focusMinutes'), shortMinutes: $('shortMinutes'),
-    longMinutes: $('longMinutes'), dailyGoal: $('dailyGoal'), toast: $('toast')
+    longMinutes: $('longMinutes'), dailyGoal: $('dailyGoal'), toast: $('toast'),\n    weeklyChart: $('weeklyChart'), weeklySummary: $('weeklySummary'), exportCsv: $('exportCsv'), exportJson: $('exportJson')
   };
 
   function localDateKey(date = new Date()) {
@@ -87,6 +87,75 @@
     stopTicker();
     render();
     if (shouldSave) saveState();
+  }
+
+  function dateFromKey(key) {
+    const [year, month, day] = key.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function lastSevenDays() {
+    const today = new Date();
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index);
+      const key = localDateKey(date);
+      return { key, date, ...(stats[key] || { sessions: 0, focusMinutes: 0 }) };
+    });
+  }
+
+  function renderHistory() {
+    const days = lastSevenDays();
+    const maxMinutes = Math.max(25, ...days.map(day => Number(day.focusMinutes) || 0));
+    const totalSessions = days.reduce((sum, day) => sum + (Number(day.sessions) || 0), 0);
+    const totalMinutes = days.reduce((sum, day) => sum + (Number(day.focusMinutes) || 0), 0);
+    els.weeklySummary.textContent = totalSessions + ' sessões · ' + totalMinutes + ' min de foco nos últimos 7 dias';
+    els.weeklyChart.innerHTML = days.map(day => {
+      const minutes = Math.max(0, Number(day.focusMinutes) || 0);
+      const height = minutes ? Math.max(5, Math.round((minutes / maxMinutes) * 100)) : 0;
+      const label = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(day.date).replace('.', '');
+      return '<div class="week-day" title="' + day.key + ': ' + minutes + ' min de foco">' +
+        '<span class="week-value">' + (minutes || '') + '</span>' +
+        '<div class="week-bar-track"><span class="week-bar" style="height:' + height + '%"></span></div>' +
+        '<span class="week-label">' + label + '</span></div>';
+    }).join('');
+  }
+
+  function downloadFile(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportHistory(format) {
+    const rows = Object.keys(stats).sort().map(key => ({
+      date: key,
+      sessions: Math.max(0, Number(stats[key]?.sessions) || 0),
+      focusMinutes: Math.max(0, Number(stats[key]?.focusMinutes) || 0)
+    }));
+    if (!rows.length) {
+      showToast('Ainda não há registros para exportar.');
+      return;
+    }
+    const stamp = localDateKey();
+    if (format === 'json') {
+      downloadFile('nexa-focus-' + stamp + '.json', JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        settings,
+        dailyStats: rows
+      }, null, 2), 'application/json;charset=utf-8');
+    } else {
+      const csv = ['Data,Sessoes,Minutos de foco', ...rows.map(row =>
+        [row.date, row.sessions, row.focusMinutes].join(',')
+      )].join('\\r\\n');
+      downloadFile('nexa-focus-' + stamp + '.csv', '\\uFEFF' + csv, 'text/csv;charset=utf-8');
+    }
+    showToast('Histórico exportado.');
   }
 
   function render() {
@@ -257,7 +326,7 @@
   });
   els.resetButton.addEventListener('click', resetTimer);
   els.settingsOpen.addEventListener('click', openSettings);
-  els.settingsForm.addEventListener('submit', saveSettings);
+  els.settingsForm.addEventListener('submit', saveSettings);\n  els.exportCsv.addEventListener('click', () => exportHistory('csv'));\n  els.exportJson.addEventListener('click', () => exportHistory('json'));
 
   document.addEventListener('keydown', (event) => {
     if (event.code !== 'Space' || event.repeat || event.target.matches('input, textarea, button, select')) return;
