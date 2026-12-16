@@ -15,7 +15,9 @@ A aplicação está publicada no GitHub Pages em:
 - Controles para iniciar, pausar e reiniciar.
 - Temporizador baseado em horário de término, mantendo a contagem correta quando a aba fica em segundo plano.
 - Configuração das durações e meta diária.
-- Estatísticas diárias e progresso da meta.\n- Histórico visual dos últimos sete dias.\n- Exportação dos registros em CSV e JSON.
+- Estatísticas diárias e progresso da meta.
+- Histórico visual dos últimos sete dias.
+- Exportação dos registros em CSV e JSON.
 - Preferências, estado do temporizador e estatísticas persistidos via `localStorage`.
 - Layout responsivo e interface em português brasileiro.
 - Notificações opcionais do navegador, solicitadas após interação do usuário.
