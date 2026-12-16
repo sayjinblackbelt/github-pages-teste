@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planilhas gratuitas no navegador com importação e exportação Excel e CSV."><title>GridLab — Planilhas no navegador</title><link rel="stylesheet" href="style.css"><script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script><script defer src="script.js"></script></head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-icon">▦</span> GridLab</a><span class="top-caption">PLANILHAS LIVRES · DIRETO NO NAVEGADOR</span><div class="top-actions"><button id="newFileBtn" class="btn subtle">＋ Nova</button><button id="openBtn" class="btn subtle">Abrir arquivo</button><button id="saveBtn" class="btn primary">⇩ Exportar Excel</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv,.tsv" hidden></div></header>
+<main class="app">
+<section class="filebar"><div><input id="fileName" class="file-name" value="Minha planilha" aria-label="Nome do arquivo"><span id="saveStatus" class="save-status">Salvo neste navegador</span></div><div class="file-tools"><button id="csvBtn" class="btn subtle small">Exportar CSV</button><button id="addSheetBtn" class="btn subtle small">＋ Planilha</button></div></section>
+<section class="toolbar" aria-label="Ferramentas de edição"><div class="name-box"><input id="cellName" value="A1" aria-label="Endereço da célula"></div><span class="fx">fx</span><input id="formulaInput" class="formula-input" placeholder="Digite um valor ou fórmula (=SOMA(A1:A5))" aria-label="Conteúdo da célula"><div class="format-tools"><button id="boldBtn" title="Negrito"><b>B</b></button><button id="alignBtn" title="Alinhar ao centro">≡</button><button id="clearBtn" title="Limpar conteúdo">⌫</button></div></section>
+<section class="sheet-wrap"><div class="grid-scroll" id="gridScroll"><table id="grid" aria-label="Grade da planilha"></table></div></section>
+<section class="sheet-footer"><div id="sheetTabs" class="sheet-tabs"></div><div class="grid-status"><span id="selectionStatus">A1</span><span id="sheetSize">100 linhas × 20 colunas</span></div></section>
+<section class="help"><span class="help-mark">i</span><p><strong>Comece digitando em uma célula.</strong> Use <code>=A1+B1</code>, <code>=SOMA(A1:A5)</code>, <code>=MÉDIA(A1:A5)</code>, <code>=MÍNIMO(A1:A5)</code>, <code>=MÁXIMO(A1:A5)</code> ou <code>=CONT.NÚM(A1:A5)</code>. Enter confirma; as setas navegam pela grade.</p></section>
+</main>
+<footer><span>GridLab <b>•</b> MVP 1.0</span><span>Seus dados ficam no seu navegador.</span><span>Excel ↔ GridLab</span></footer>
+</body></html>
