@@ -17,29 +17,19 @@
         <button class="primary-button" id="addBookBtn">＋ <span>Novo livro</span></button>
       </div>
     </header>
-
     <main>
       <section class="hero">
-        <div>
-          <p class="eyebrow">SUA JORNADA DE LEITURA</p>
-          <h1>Uma página de cada vez<span>.</span></h1>
-          <p class="hero-copy">Acompanhe seu progresso e mantenha suas histórias em movimento.</p>
-        </div>
+        <div><p class="eyebrow">SUA JORNADA DE LEITURA</p><h1>Uma página de cada vez<span>.</span></h1><p class="hero-copy">Acompanhe seu progresso e mantenha suas histórias em movimento.</p></div>
         <div class="hero-decoration" aria-hidden="true">読</div>
       </section>
-
       <section class="stats-grid" aria-label="Resumo da biblioteca">
         <article class="stat-card"><span class="stat-label">Na biblioteca</span><strong id="totalBooks">0</strong><span class="stat-note">livros cadastrados</span></article>
         <article class="stat-card"><span class="stat-label">Em andamento</span><strong id="readingBooks">0</strong><span class="stat-note">leituras ativas</span></article>
         <article class="stat-card"><span class="stat-label">Concluídos</span><strong id="completedBooks">0</strong><span class="stat-note">histórias finalizadas</span></article>
         <article class="stat-card"><span class="stat-label">Páginas lidas</span><strong id="pagesRead">0</strong><span class="stat-note">no total registrado</span></article>
       </section>
-
       <section class="library-section">
-        <div class="section-heading">
-          <div><p class="eyebrow">BIBLIOTECA</p><h2>Suas leituras</h2></div>
-          <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar livro ou autor..." aria-label="Buscar livro ou autor"></label>
-        </div>
+        <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Suas leituras</h2></div><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar livro ou autor..." aria-label="Buscar livro ou autor"></label></div>
         <div class="tabs" role="tablist" aria-label="Filtrar biblioteca">
           <button class="tab active" data-filter="all" role="tab" aria-selected="true">Todos <span id="countAll">0</span></button>
           <button class="tab" data-filter="reading" role="tab" aria-selected="false">Em andamento <span id="countReading">0</span></button>
@@ -55,11 +45,24 @@
     <form id="bookForm" novalidate>
       <div class="modal-heading"><div><p class="eyebrow">BIBLIOTECA PESSOAL</p><h2 id="dialogTitle">Adicionar livro</h2></div><button type="button" class="close-button" id="closeDialog" aria-label="Fechar">×</button></div>
       <input type="hidden" id="bookId">
+      <section class="book-lookup" aria-label="Pesquisar livro na internet">
+        <p class="lookup-title">Encontrar dados e capa automaticamente</p>
+        <div class="lookup-row"><input id="lookupInput" type="search" placeholder="Título, autor ou ISBN" aria-label="Pesquisar livro"><button type="button" class="primary-button" id="lookupBtn">Pesquisar</button></div>
+        <p class="lookup-hint">Google Books primeiro; Open Library como alternativa. Você pode preencher tudo manualmente.</p>
+        <div id="lookupStatus" class="lookup-status" role="status" aria-live="polite"></div>
+        <div id="lookupResults" class="lookup-results"></div>
+      </section>
+      <div class="form-divider"><span>Dados do livro</span></div>
+      <div class="selected-book" id="selectedBook" hidden><img id="selectedCover" alt="Capa selecionada"><span id="selectedSource"></span><button type="button" id="clearSelected" class="text-button">Remover capa</button></div>
       <label>Título do livro<input id="titleInput" name="title" required maxlength="120" placeholder="Ex.: Fundação"></label>
       <label>Autor<input id="authorInput" name="author" maxlength="100" placeholder="Ex.: Isaac Asimov"></label>
       <div class="form-row">
         <label>Total de páginas<input id="totalInput" name="total" type="number" min="1" max="100000" required placeholder="318"></label>
         <label>Página atual<input id="currentInput" name="current" type="number" min="0" max="100000" required value="0"></label>
+      </div>
+      <div class="form-row">
+        <label>ISBN <span class="optional">(opcional)</span><input id="isbnInput" maxlength="20" placeholder="978..."></label>
+        <label>Editora <span class="optional">(opcional)</span><input id="publisherInput" maxlength="100" placeholder="Editora"></label>
       </div>
       <label>Observações <span class="optional">(opcional)</span><textarea id="notesInput" name="notes" rows="3" maxlength="500" placeholder="Anotações sobre a leitura..."></textarea></label>
       <p class="form-error" id="formError" role="alert"></p>
