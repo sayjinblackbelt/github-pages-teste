@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="NEXA Focus — um espaço simples para trabalhar com atenção, ritmo e clareza.">
+  <title>NEXA Focus — foco com intenção</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23101827'/%3E%3Cpath d='M17 43V21h6l18 15V21h6v22h-6L23 28v15z' fill='%237dd3fc'/%3E%3C/svg%3E">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="NEXA Focus início">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-copy"><strong>NEXA</strong><small>FOCUS</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="date-label" id="todayLabel"></span>
+        <button class="icon-button" id="settingsOpen" type="button" aria-label="Abrir configurações" title="Configurações">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow"><span class="status-dot"></span> SEU ESPAÇO DE CONCENTRAÇÃO</div>
+        <h1>Menos distração.<br><span>Mais intenção.</span></h1>
+        <p>Organize seu ritmo, proteja sua atenção e avance uma sessão de cada vez.</p>
+      </section>
+
+      <section class="workspace" aria-label="Temporizador de foco">
+        <div class="timer-card">
+          <div class="mode-switch" role="group" aria-label="Tipo de sessão">
+            <button class="mode-button active" type="button" data-mode="focus" aria-pressed="true">Foco</button>
+            <button class="mode-button" type="button" data-mode="short" aria-pressed="false">Pausa curta</button>
+            <button class="mode-button" type="button" data-mode="long" aria-pressed="false">Pausa longa</button>
+          </div>
+
+          <div class="timer-wrap">
+            <svg class="timer-ring" viewBox="0 0 280 280" role="img" aria-label="Progresso do temporizador">
+              <circle class="ring-track" cx="140" cy="140" r="124"></circle>
+              <circle class="ring-progress" id="progressRing" cx="140" cy="140" r="124"></circle>
+            </svg>
+            <div class="timer-center">
+              <span class="timer-caption" id="timerCaption">HORA DE CONCENTRAR</span>
+              <time class="timer-value" id="timerValue" aria-live="off">25:00</time>
+              <span class="timer-subtitle" id="timerSubtitle">Uma coisa de cada vez.</span>
+            </div>
+          </div>
+
+          <div class="timer-actions">
+            <button class="button-primary" id="startButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>
+              <span>Começar foco</span>
+            </button>
+            <button class="button-secondary" id="resetButton" type="button" aria-label="Reiniciar temporizador" title="Reiniciar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+          <p class="keyboard-hint">Dica: pressione <kbd>espaço</kbd> para iniciar ou pausar.</p>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-card session-card">
+            <div class="panel-heading"><span class="panel-icon blue">◷</span><span>Ritmo atual</span></div>
+            <div class="cycle-count"><strong id="cycleCount">0</strong><span>/ 4 sessões</span></div>
+            <div class="cycle-track" id="cycleTrack" aria-label="0 de 4 sessões concluídas">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <p class="muted-text">A cada quatro sessões, uma pausa maior.</p>
+          </div>
+          <div class="panel-card stats-card">
+            <div class="panel-heading"><span class="panel-icon violet">↗</span><span>Hoje</span></div>
+            <div class="stat-row"><div><strong id="todaySessions">0</strong><span>Sessões concluídas</span></div><div><strong id="todayMinutes">0 min</strong><span>Tempo em foco</span></div></div>
+            <div class="stats-divider"></div>
+            <div class="daily-goal"><span>Consistência diária</span><strong id="goalLabel">0%</strong></div>
+            <div class="goal-track"><span id="goalBar"></span></div>
+            <p class="muted-text">Meta sugerida: 4 sessões de foco.</p>
+          </div>
+          <div class="quote-card">
+            <span class="quote-mark">“</span>
+            <p>Clareza nasce quando você dedica atenção ao que realmente importa.</p>
+            <span class="quote-author">NEXA PRINCIPLE / 01</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="bottom-note">
+        <span class="bottom-line"></span>
+        <span>PROGRESSO É FEITO DE PEQUENOS INTERVALOS DE ATENÇÃO.</span>
+        <span class="bottom-line"></span>
+      </section>
+    </main>
+
+    <footer><span>© 2026 NEXA Focus</span><span>Feito para uma mente de cada vez.</span></footer>
+  </div>
+
+  <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-header"><div><span class="eyebrow">PERSONALIZE SEU RITMO</span><h2 id="settingsTitle">Configurações</h2></div><button class="icon-button close-button" value="cancel" aria-label="Fechar">×</button></div>
+      <p class="dialog-description">Ajuste a duração de cada intervalo. As alterações serão salvas neste dispositivo.</p>
+      <div class="setting-grid">
+        <label for="focusMinutes">Sessão de foco <span><input id="focusMinutes" type="number" min="1" max="120" value="25"> min</span></label>
+        <label for="shortMinutes">Pausa curta <span><input id="shortMinutes" type="number" min="1" max="30" value="5"> min</span></label>
+        <label for="longMinutes">Pausa longa <span><input id="longMinutes" type="number" min="1" max="60" value="15"> min</span></label>
+        <label for="dailyGoal">Meta diária <span><input id="dailyGoal" type="number" min="1" max="20" value="4"> sessões</span></label>
+      </div>
+      <div class="dialog-actions"><button class="button-secondary text-button" value="cancel">Cancelar</button><button class="button-primary save-button" id="settingsSave" value="default">Salvar ajustes</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
