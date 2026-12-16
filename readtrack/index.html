@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="ReadTrack — acompanhe suas leituras, páginas e progresso.">
+  <title>ReadTrack — Controle de leitura</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ReadTrack início"><span class="brand-mark">R</span><span>read<span class="brand-accent">track</span></span></a>
+      <div class="top-actions">
+        <button class="icon-button" id="exportBtn" title="Exportar biblioteca" aria-label="Exportar biblioteca">↓</button>
+        <button class="primary-button" id="addBookBtn">＋ <span>Novo livro</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">SUA JORNADA DE LEITURA</p>
+          <h1>Uma página de cada vez<span>.</span></h1>
+          <p class="hero-copy">Acompanhe seu progresso e mantenha suas histórias em movimento.</p>
+        </div>
+        <div class="hero-decoration" aria-hidden="true">読</div>
+      </section>
+
+      <section class="stats-grid" aria-label="Resumo da biblioteca">
+        <article class="stat-card"><span class="stat-label">Na biblioteca</span><strong id="totalBooks">0</strong><span class="stat-note">livros cadastrados</span></article>
+        <article class="stat-card"><span class="stat-label">Em andamento</span><strong id="readingBooks">0</strong><span class="stat-note">leituras ativas</span></article>
+        <article class="stat-card"><span class="stat-label">Concluídos</span><strong id="completedBooks">0</strong><span class="stat-note">histórias finalizadas</span></article>
+        <article class="stat-card"><span class="stat-label">Páginas lidas</span><strong id="pagesRead">0</strong><span class="stat-note">no total registrado</span></article>
+      </section>
+
+      <section class="library-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">BIBLIOTECA</p><h2>Suas leituras</h2></div>
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar livro ou autor..." aria-label="Buscar livro ou autor"></label>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Filtrar biblioteca">
+          <button class="tab active" data-filter="all" role="tab" aria-selected="true">Todos <span id="countAll">0</span></button>
+          <button class="tab" data-filter="reading" role="tab" aria-selected="false">Em andamento <span id="countReading">0</span></button>
+          <button class="tab" data-filter="completed" role="tab" aria-selected="false">Concluídos <span id="countCompleted">0</span></button>
+        </div>
+        <div id="bookGrid" class="book-grid" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer><span>READTRACK <span class="footer-dot">•</span> LEIA NO SEU RITMO</span><span>Seus dados ficam salvos neste navegador.</span></footer>
+  </div>
+
+  <dialog id="bookDialog" class="modal">
+    <form id="bookForm" novalidate>
+      <div class="modal-heading"><div><p class="eyebrow">BIBLIOTECA PESSOAL</p><h2 id="dialogTitle">Adicionar livro</h2></div><button type="button" class="close-button" id="closeDialog" aria-label="Fechar">×</button></div>
+      <input type="hidden" id="bookId">
+      <label>Título do livro<input id="titleInput" name="title" required maxlength="120" placeholder="Ex.: Fundação"></label>
+      <label>Autor<input id="authorInput" name="author" maxlength="100" placeholder="Ex.: Isaac Asimov"></label>
+      <div class="form-row">
+        <label>Total de páginas<input id="totalInput" name="total" type="number" min="1" max="100000" required placeholder="318"></label>
+        <label>Página atual<input id="currentInput" name="current" type="number" min="0" max="100000" required value="0"></label>
+      </div>
+      <label>Observações <span class="optional">(opcional)</span><textarea id="notesInput" name="notes" rows="3" maxlength="500" placeholder="Anotações sobre a leitura..."></textarea></label>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="secondary-button" id="cancelDialog">Cancelar</button><button type="submit" class="primary-button">Salvar livro</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
