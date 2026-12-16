@@ -18,7 +18,8 @@
     todaySessions: $('todaySessions'), todayMinutes: $('todayMinutes'), goalLabel: $('goalLabel'),
     goalBar: $('goalBar'), settingsDialog: $('settingsDialog'), settingsOpen: $('settingsOpen'),
     settingsForm: $('settingsForm'), focusMinutes: $('focusMinutes'), shortMinutes: $('shortMinutes'),
-    longMinutes: $('longMinutes'), dailyGoal: $('dailyGoal'), toast: $('toast'),\n    weeklyChart: $('weeklyChart'), weeklySummary: $('weeklySummary'), exportCsv: $('exportCsv'), exportJson: $('exportJson')
+    longMinutes: $('longMinutes'), dailyGoal: $('dailyGoal'), toast: $('toast'),
+    weeklyChart: $('weeklyChart'), weeklySummary: $('weeklySummary'), exportCsv: $('exportCsv'), exportJson: $('exportJson')
   };
 
   function localDateKey(date = new Date()) {
@@ -152,8 +153,8 @@
     } else {
       const csv = ['Data,Sessoes,Minutos de foco', ...rows.map(row =>
         [row.date, row.sessions, row.focusMinutes].join(',')
-      )].join('\\r\\n');
-      downloadFile('nexa-focus-' + stamp + '.csv', '\\uFEFF' + csv, 'text/csv;charset=utf-8');
+      )].join('\r\n');
+      downloadFile('nexa-focus-' + stamp + '.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
     }
     showToast('Histórico exportado.');
   }
@@ -326,7 +327,8 @@
   });
   els.resetButton.addEventListener('click', resetTimer);
   els.settingsOpen.addEventListener('click', openSettings);
-  els.settingsForm.addEventListener('submit', saveSettings);\n  els.exportCsv.addEventListener('click', () => exportHistory('csv'));\n  els.exportJson.addEventListener('click', () => exportHistory('json'));
+  els.settingsForm.addEventListener('submit', saveSettings);
+  els.exportCsv.addEventListener('click', () => exportHistory('csv'));\n  els.exportJson.addEventListener('click', () => exportHistory('json'));
 
   document.addEventListener('keydown', (event) => {
     if (event.code !== 'Space' || event.repeat || event.target.matches('input, textarea, button, select')) return;
