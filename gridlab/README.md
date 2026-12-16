@@ -18,6 +18,9 @@ Planilha web gratuita, estática e executada no navegador.
 - Preferências de formatação salvas automaticamente no navegador.
 - Salvamento automático local via localStorage.
 
+## Guia de Tabelas
+A interface oferece uma aba didática com passos para organizar dados em linhas e colunas, exemplo de tabela e boas práticas. Filtros, ordenação e tabelas estruturadas ainda não fazem parte do editor.
+
 ## Guia de Fórmulas
 A interface inclui uma aba separada com explicações simples, exemplos prontos para copiar, operadores de comparação e referências de células.
 
