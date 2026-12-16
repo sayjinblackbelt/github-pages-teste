@@ -76,7 +76,7 @@
     let done=0,possible=0;
     for(let i=0;i<7;i++){
       const key=shiftDate(todayKey(),-i);
-      state.habits.forEach(h=>{possible++;if(isDone(h,key))done++;});
+      state.habits.forEach(h=>{if(!h.createdAt||h.createdAt<=key){possible++;if(isDone(h,key))done++;}});
     }
     return possible?Math.round(done/possible*100):0;
   }
@@ -85,8 +85,9 @@
     const today=todayKey();
     for(let i=6;i>=0;i--){
       const key=shiftDate(today,-i);
-      const done=state.habits.filter(h=>isDone(h,key)).length;
-      const total=state.habits.length;
+      const eligible=state.habits.filter(h=>!h.createdAt||h.createdAt<=key);
+      const done=eligible.filter(h=>isDone(h,key)).length;
+      const total=eligible.length;
       const day=document.createElement("div");day.className="day-cell";
       const label=document.createElement("small");label.textContent=new Intl.DateTimeFormat("pt-BR",{weekday:"short"}).format(parseDate(key)).replace(".","");
       const dot=document.createElement("span");dot.className="day-dot"+(done?" active":"")+(key===today?" today":"");dot.textContent=total?done+"/"+total:"—";
