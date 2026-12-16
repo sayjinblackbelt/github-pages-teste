@@ -33,6 +33,10 @@ A disponibilidade de metadados, capas e número de páginas depende da edição 
 
 A Open Library solicita uso responsável, com baixo volume de requisições e respeito às suas políticas: https://openlibrary.org/developers/api
 
+### Tratamento de indisponibilidade das APIs
+
+A pesquisa tenta o Google Books primeiro. Se a API falhar (por exemplo, quota HTTP 429), não responder ou não encontrar resultados, o ReadTrack consulta automaticamente a Open Library. Quando o Google retorna livros sem capas, a Open Library também é consultada para complementar os resultados. Para a Open Library, a capa pode ser localizada pelo identificador da edição ou pelo ISBN.
+
 ## Executar localmente
 
 Abra `index.html` em um navegador moderno. Para publicar, habilite GitHub Pages apontando para a branch `main` e mantenha a pasta `readtrack/` no repositório.
