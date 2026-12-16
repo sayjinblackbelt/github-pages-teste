@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="HabitFlow — acompanhe hábitos, consistência e sequências diárias.">
+  <title>HabitFlow — Rastreador de hábitos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="HabitFlow início"><span class="brand-mark">H</span><span>habit<span class="brand-accent">flow</span></span></a>
+      <span class="top-tag">ROTINA · CONSISTÊNCIA</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PEQUENAS AÇÕES, GRANDES RESULTADOS</p>
+          <h1>Construa o ritmo. <span>Mantenha o fluxo.</span></h1>
+          <p class="hero-copy">Acompanhe seus hábitos diariamente e transforme consistência em progresso.</p>
+        </div>
+        <div class="hero-symbol" aria-hidden="true">✳</div>
+      </section>
+      <section class="overview">
+        <article class="stat-card"><span>Hábitos ativos</span><strong id="totalHabits">0</strong><small>Na sua rotina</small></article>
+        <article class="stat-card"><span>Concluídos hoje</span><strong id="doneToday">0/0</strong><small id="todayPercent">0% da rotina</small></article>
+        <article class="stat-card"><span>Consistência semanal</span><strong id="weekRate">0%</strong><small>Últimos 7 dias</small></article>
+      </section>
+      <div class="content-grid">
+        <section class="main-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">SEU DIA</p><h2 id="todayHeading">Hábitos de hoje</h2><p class="subheading" id="todayDate"></p></div>
+            <span class="date-mark">01</span>
+          </div>
+          <div class="daily-progress"><div class="progress-copy"><span>Progresso diário</span><strong id="progressLabel">0%</strong></div><div class="progress-track"><span id="progressBar"></span></div></div>
+          <div id="habitList" class="habit-list"></div>
+          <div id="emptyState" class="empty-state"><span>✳</span><strong>Sua rotina começa com um hábito.</strong><p>Adicione uma pequena ação que deseja repetir diariamente.</p></div>
+        </section>
+        <aside class="side-panel">
+          <section class="side-section">
+            <p class="eyebrow">NOVO HÁBITO</p><h2 id="formHeading">Adicionar à rotina</h2>
+            <form id="habitForm">
+              <label for="habitName">Nome do hábito</label>
+              <input id="habitName" type="text" maxlength="48" placeholder="Ex.: Ler por 20 minutos" required>
+              <label for="habitIcon">Ícone ou emoji</label>
+              <input id="habitIcon" type="text" maxlength="4" placeholder="Ex.: 📚">
+              <div class="form-actions"><button type="button" id="cancelEdit" class="secondary-button" hidden>Cancelar</button><button class="primary-button" id="saveHabit" type="submit">Adicionar hábito <span>→</span></button></div>
+              <p id="formError" class="form-error" role="alert"></p>
+            </form>
+          </section>
+          <section class="side-section week-section">
+            <p class="eyebrow">ÚLTIMOS 7 DIAS</p><h2>Seu histórico</h2>
+            <div id="weekHistory" class="week-history"></div>
+            <p class="history-note">Os círculos mostram quantos hábitos foram concluídos em cada dia.</p>
+          </section>
+          <section class="side-section streak-section">
+            <p class="eyebrow">SEQUÊNCIA ATUAL</p><div class="streak-line"><span>🔥</span><div><strong id="bestStreak">0 dias</strong><small>Maior sequência entre seus hábitos</small></div></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer><span>HABITFLOW <span class="footer-dot">•</span> ROTINA COM INTENÇÃO</span><span>Seus dados ficam salvos neste navegador.</span></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
