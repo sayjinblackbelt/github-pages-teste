@@ -10,8 +10,10 @@ export function loadData(){
     if(!parsed||typeof parsed!=="object"||!Array.isArray(parsed.clients)||!Array.isArray(parsed.products)||!Array.isArray(parsed.quotes))throw new Error("Estrutura de dados inválida.");
     if(parsed.version>CURRENT_VERSION)throw new Error("Os dados foram criados por uma versão mais recente do OrçaFácil.");
     const merged={...emptyData(),...parsed,settings:{...emptyData().settings,...(parsed.settings||{})},counters:{...emptyData().counters,...(parsed.counters||{})}};
-    merged.settings.logoDataUrl=safeLogo(merged.settings.logoDataUrl);\n    const maxNumber=merged.quotes.reduce((max,q)=>Math.max(max,Number(q.number)||0),0);
-    merged.counters.quoteNumber=Math.max(1,Number(merged.counters.quoteNumber)||1,maxNumber+1);\n    return merged;
+    merged.settings.logoDataUrl=safeLogo(merged.settings.logoDataUrl);
+    const maxNumber=merged.quotes.reduce((max,q)=>Math.max(max,Number(q.number)||0),0);
+    merged.counters.quoteNumber=Math.max(1,Number(merged.counters.quoteNumber)||1,maxNumber+1);
+    return merged;
   }catch(error){console.error("Falha ao carregar OrçaFácil:",error);return emptyData();}
 }
 export function saveData(data){
@@ -23,8 +25,10 @@ export function validateBackup(value){
   for(const key of ["clients","products","quotes"])if(!Array.isArray(value[key]))throw new Error("Backup inválido: estrutura de "+key+" ausente.");
   if(!value.settings||typeof value.settings!=="object")throw new Error("Backup inválido: configurações ausentes.");
   const merged={...emptyData(),...value,settings:{...emptyData().settings,...value.settings},counters:{...emptyData().counters,...(value.counters||{})}};
-  merged.settings.logoDataUrl=safeLogo(merged.settings.logoDataUrl);\n  const maxNumber=merged.quotes.reduce((max,q)=>Math.max(max,Number(q.number)||0),0);
-  merged.counters.quoteNumber=Math.max(1,Number(merged.counters.quoteNumber)||1,maxNumber+1);\n  return merged;
+  merged.settings.logoDataUrl=safeLogo(merged.settings.logoDataUrl);
+  const maxNumber=merged.quotes.reduce((max,q)=>Math.max(max,Number(q.number)||0),0);
+  merged.counters.quoteNumber=Math.max(1,Number(merged.counters.quoteNumber)||1,maxNumber+1);
+  return merged;
 }
 export function exportBackup(data){
   const blob=new Blob([JSON.stringify({...data,version:CURRENT_VERSION},null,2)],{type:"application/json"});
