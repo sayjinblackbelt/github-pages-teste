@@ -1,0 +1,2 @@
+export function getDashboardMetrics(data){const total=data.quotes.length,open=data.quotes.filter(q=>q.status==="draft"||q.status==="sent").length,approved=data.quotes.filter(q=>q.status==="approved").length,approvedValueCents=data.quotes.filter(q=>q.status==="approved").reduce((sum,q)=>sum+(q.totalCents||0),0);return {total,open,approved,approvedValueCents};}
+export function getRecentQuotes(data,limit=6){return [...data.quotes].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,limit);}
