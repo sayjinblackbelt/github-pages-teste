@@ -1,5 +1,10 @@
 import {loadData,saveData} from "./storage.js";
 import {calculateQuote} from "./calculations.js";
+import {upsertClient,removeClient} from "./clients.js";
+import {upsertProduct,archiveProduct as archiveCatalogProduct} from "./products.js";
+import {createQuote,updateQuote,removeQuote,duplicateQuote as duplicateQuoteRecord} from "./quotes.js";
+import {getDashboardMetrics,getRecentQuotes} from "./dashboard.js";
+import {updateSettings as mergeSettings} from "./settings.js";
 import {$,money,dateBR,statusLabel,statusClass,escapeHTML,todayISO,toast} from "./utils.js";
 let data=loadData();
 let currentRoute="dashboard";
@@ -18,16 +23,15 @@ function setRoute(route){
   document.querySelector(".sidebar")?.classList.remove("open");
 }
 function renderDashboard(){
-  const total=data.quotes.length;
-  const open=data.quotes.filter(q=>q.status==="draft"||q.status==="sent").length;
-  const approved=data.quotes.filter(q=>q.status==="approved").length;
-  const value=data.quotes.filter(q=>q.status==="approved").reduce((sum,q)=>sum+(q.totalCents||0),0);
+  const metrics=getDashboardMetrics(data);
+  const {total,open,approved}=metrics;
+  const value=metrics.approvedValueCents;
   $("statTotalQuotes").textContent=total;
   $("statOpenQuotes").textContent=open;
   $("statApprovedQuotes").textContent=approved;
   $("statApprovedValue").textContent=money(value);
   $("navQuoteCount").textContent=total;
-  const recent=[...data.quotes].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,6);
+  const recent=getRecentQuotes(data,6);
   $("recentQuotes").innerHTML=recent.length?'<table class="data-table"><thead><tr><th>NÚMERO</th><th>CLIENTE</th><th>DATA</th><th>VALOR</th><th>SITUAÇÃO</th></tr></thead><tbody>'+recent.map(q=>{const client=data.clients.find(c=>c.id===q.clientId);return '<tr><td><strong>#'+String(q.number).padStart(6,"0")+'</strong></td><td>'+escapeHTML(client?.name||q.clientName||"Cliente removido")+'</td><td>'+dateBR(q.createdAt)+'</td><td><strong>'+money(q.totalCents||0)+'</strong></td><td><span class="status-pill '+statusClass(q.status)+'">'+statusLabel(q.status)+'</span></td></tr>';}).join("")+'</tbody></table>':'<div class="empty-state"><span class="empty-icon">▤</span><strong>Nenhum orçamento por enquanto</strong><p>Crie seu primeiro orçamento para começar.</p></div>';
   $("todayLabel").textContent=new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"2-digit",month:"short"}).format(new Date());
 }
@@ -44,11 +48,11 @@ function openClientModal(id){
   openModal("Cliente",'<div class="form-grid"><div class="field full"><label for="clientName">Nome / razão social *</label><input id="clientName" maxlength="100" required value="'+escapeHTML(client.name||"")+'"></div><div class="field"><label for="clientDoc">CPF/CNPJ</label><input id="clientDoc" maxlength="24" value="'+escapeHTML(client.document||"")+'"></div><div class="field"><label for="clientPhone">Telefone</label><input id="clientPhone" maxlength="30" value="'+escapeHTML(client.phone||"")+'"></div><div class="field"><label for="clientEmail">E-mail</label><input id="clientEmail" type="email" maxlength="120" value="'+escapeHTML(client.email||"")+'"></div><div class="field full"><label for="clientAddress">Endereço</label><input id="clientAddress" maxlength="180" value="'+escapeHTML(client.address||"")+'"></div><div class="field full"><label for="clientNotes">Observações</label><textarea id="clientNotes" maxlength="500">'+escapeHTML(client.notes||"")+'</textarea></div></div>',()=>{
     const name=$("clientName").value.trim();if(!name){toast("Informe o nome do cliente.","error");return false;}
     const record={id:client.id||crypto.randomUUID(),name,document:$("clientDoc").value.trim(),phone:$("clientPhone").value.trim(),email:$("clientEmail").value.trim(),address:$("clientAddress").value.trim(),notes:$("clientNotes").value.trim(),createdAt:client.createdAt||new Date().toISOString()};
-    if(id)data.clients=data.clients.map(c=>c.id===id?record:c);else data.clients.push(record);
+    upsertClient(data,record);
     persist();renderClients();toast(id?"Cliente atualizado.":"Cliente cadastrado.");return true;
   });
 }
-function deleteClient(id){if(data.quotes.some(q=>q.clientId===id)){toast("Este cliente possui orçamentos. Preserve o cadastro para manter o histórico.","error");return;}if(confirm("Excluir este cliente?")){data.clients=data.clients.filter(c=>c.id!==id);persist();renderClients();toast("Cliente excluído.");}}
+function deleteClient(id){if(confirm("Excluir este cliente?")){try{removeClient(data,id);persist();renderClients();toast("Cliente excluído.");}catch(error){toast(error.message,"error");}}}
 function renderProducts(){ $("app").innerHTML='<div class="page-heading"><div><p class="eyebrow">BASE COMERCIAL</p><h1>Catálogo</h1><p>Cadastre produtos e serviços para reutilizar nos orçamentos.</p></div><button class="button button-primary" id="addProduct">＋ Novo item</button></div><section class="panel"><div class="data-toolbar"><div class="search-box"><input id="productSearch" placeholder="Buscar no catálogo..." aria-label="Buscar no catálogo"></div><span class="muted">'+data.products.length+' item(ns)</span></div><div id="productTable"></div></section>';renderProductTable();$("addProduct").addEventListener("click",()=>openProductModal());$("productSearch").addEventListener("input",renderProductTable);}
 function renderProductTable(){
   const term=($("productSearch")?.value||"").toLocaleLowerCase("pt-BR");
@@ -63,11 +67,11 @@ function openProductModal(id){
     const name=$("productName").value.trim(),category=$("productCategory").value.trim(),price=Number($("productPrice").value),cost=$("productCost").value.trim();
     if(!name||!category||!Number.isFinite(price)||price<0||(cost!==""&&(!Number.isFinite(Number(cost))||Number(cost)<0))){toast("Confira nome, categoria e valores.","error");return false;}
     const record={id:p.id||crypto.randomUUID(),name,category,unit:$("productUnit").value,salePriceCents:Math.round(price*100),costPriceCents:cost===""?null:Math.round(Number(cost)*100),code:$("productCode").value.trim(),description:$("productDescription").value.trim(),active:true,createdAt:p.createdAt||new Date().toISOString()};
-    if(id)data.products=data.products.map(x=>x.id===id?record:x);else data.products.push(record);
+    upsertProduct(data,record);
     persist();renderProducts();toast(id?"Item atualizado.":"Item adicionado ao catálogo.");return true;
   });
 }
-function archiveProduct(id){if(confirm("Arquivar este item? Ele deixará de aparecer no catálogo ativo, mas os orçamentos anteriores serão preservados.")){data.products=data.products.map(p=>p.id===id?{...p,active:false}:p);persist();renderProducts();toast("Item arquivado.");}}
+function archiveProduct(id){if(confirm("Arquivar este item? Ele deixará de aparecer no catálogo ativo, mas os orçamentos anteriores serão preservados.")){archiveCatalogProduct(data,id);persist();renderProducts();toast("Item arquivado.");}}
 function renderQuotes(){ $("app").innerHTML='<div class="page-heading"><div><p class="eyebrow">PROPOSTAS COMERCIAIS</p><h1>Orçamentos</h1><p>Crie, acompanhe e consulte suas propostas.</p></div><button class="button button-primary" id="addQuote">＋ Novo orçamento</button></div><section class="panel"><div class="data-toolbar"><div class="search-box"><input id="quoteSearch" placeholder="Buscar por número ou cliente..." aria-label="Buscar orçamento"></div><select id="quoteStatusFilter" class="filter-select"><option value="">Todas as situações</option><option value="draft">Rascunho</option><option value="sent">Enviado</option><option value="approved">Aprovado</option><option value="rejected">Recusado</option></select></div><div id="quoteTable"></div></section>';renderQuoteTable();$("addQuote").addEventListener("click",()=>openQuoteEditor());$("quoteSearch").addEventListener("input",renderQuoteTable);$("quoteStatusFilter").addEventListener("change",renderQuoteTable);}
 function renderQuoteTable(){
   const term=($("quoteSearch")?.value||"").toLocaleLowerCase("pt-BR"),status=$("quoteStatusFilter")?.value||"";
@@ -81,7 +85,7 @@ function renderSettings(){
   const s=data.settings;
   $("app").innerHTML='<div class="page-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h1>Configurações</h1><p>Personalize seus dados comerciais e gerencie seus backups.</p></div></div><div class="settings-grid"><section class="subtle-card"><h2 class="section-title">Dados comerciais</h2><div class="form-grid"><div class="field full"><label for="businessName">Nome comercial</label><input id="businessName" maxlength="100" value="'+escapeHTML(s.businessName)+'"></div><div class="field"><label for="businessPhone">Telefone</label><input id="businessPhone" maxlength="30" value="'+escapeHTML(s.businessPhone)+'"></div><div class="field"><label for="businessEmail">E-mail</label><input id="businessEmail" type="email" maxlength="120" value="'+escapeHTML(s.businessEmail)+'"></div><div class="field full"><label for="businessAddress">Endereço</label><input id="businessAddress" maxlength="180" value="'+escapeHTML(s.businessAddress)+'"></div><div class="field full"><label for="businessLogo">Logotipo (PNG, JPG ou WebP; até 200 KB)</label><input id="businessLogo" type="file" accept="image/png,image/jpeg,image/webp"><small class="hint">Opcional. A imagem será armazenada somente neste navegador.</small><img id="logoPreview" alt="Prévia do logotipo" style="max-width:120px;max-height:60px;object-fit:contain;'+(data.settings.logoDataUrl?'':'display:none;')+'" src="'+(data.settings.logoDataUrl||'')+'"></div><div class="field"><label for="defaultValidity">Validade padrão (dias)</label><input id="defaultValidity" type="number" min="1" max="365" value="'+s.defaultValidity+'"></div><div class="field"><label for="defaultPayment">Pagamento padrão</label><input id="defaultPayment" maxlength="120" value="'+escapeHTML(s.defaultPayment)+'"></div></div><div class="settings-actions"><button class="button button-primary" id="saveSettings">Salvar configurações</button></div></section><section class="subtle-card"><h2 class="section-title">Backup e restauração</h2><p class="hint">Exporte clientes, catálogo, orçamentos e configurações em um arquivo JSON. Guarde uma cópia fora deste navegador.</p><div class="settings-actions"><button class="button button-primary" id="exportBackup">↓ Exportar backup</button><label class="button button-secondary" for="importBackup">↑ Restaurar backup</label><input id="importBackup" class="hidden" type="file" accept="application/json,.json"></div><div class="form-divider"></div><p class="hint">A restauração substitui os dados atuais. Faça um backup antes de continuar.</p><button class="button button-danger" id="clearData">Apagar todos os dados</button></section></div>';
   $("businessLogo").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>200*1024){toast("Use PNG, JPG ou WebP com até 200 KB.","error");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{data.settings.logoDataUrl=String(reader.result);$("logoPreview").src=data.settings.logoDataUrl;$("logoPreview").style.display="block";persist();toast("Logotipo atualizado.");};reader.onerror=()=>toast("Não foi possível ler a imagem.","error");reader.readAsDataURL(file);});
-  $("saveSettings").addEventListener("click",()=>{const name=$("businessName").value.trim(),validity=Number($("defaultValidity").value);if(!name||!Number.isInteger(validity)||validity<1||validity>365){toast("Confira o nome comercial e a validade.","error");return;}data.settings={...data.settings,businessName:name,businessPhone:$("businessPhone").value.trim(),businessEmail:$("businessEmail").value.trim(),businessAddress:$("businessAddress").value.trim(),defaultValidity:validity,defaultPayment:$("defaultPayment").value.trim()};persist();toast("Configurações salvas.");});
+  $("saveSettings").addEventListener("click",()=>{const name=$("businessName").value.trim(),validity=Number($("defaultValidity").value);if(!name||!Number.isInteger(validity)||validity<1||validity>365){toast("Confira o nome comercial e a validade.","error");return;}try{data.settings=mergeSettings(data.settings,{businessName:name,businessPhone:$("businessPhone").value,businessEmail:$("businessEmail").value,businessAddress:$("businessAddress").value,defaultValidity:validity,defaultPayment:$("defaultPayment").value});persist();toast("Configurações salvas.");}catch(error){toast(error.message,"error");}});
   $("exportBackup").addEventListener("click",()=>{import("./backup.js").then(m=>m.exportBackup(data));});
   $("importBackup").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const m=await import("./backup.js");data=m.validateBackup(parsed);persist();toast("Backup restaurado.");setRoute("dashboard");}catch(err){toast(err.message||"Não foi possível restaurar o backup.","error");}e.target.value="";});
   $("clearData").addEventListener("click",()=>{if(confirm("Isso apagará clientes, catálogo, orçamentos e configurações deste navegador. Esta ação não pode ser desfeita. Exporte um backup antes. Confirma?")){localStorage.removeItem("orcafacil_data_v1");data=loadData();setRoute("dashboard");toast("Dados locais apagados.");}});
@@ -92,7 +96,7 @@ function openModal(title,body,onSave){
   $("modalForm").addEventListener("submit",e=>{e.preventDefault();if(onSave()!==false)close();});
   root.querySelector("input")?.focus();
 }
-function deleteQuote(id){if(confirm("Excluir este orçamento? Esta ação não pode ser desfeita.")){data.quotes=data.quotes.filter(q=>q.id!==id);persist();renderQuotes();toast("Orçamento excluído.");}}
+function deleteQuote(id){if(confirm("Excluir este orçamento? Esta ação não pode ser desfeita.")){removeQuote(data,id);persist();renderQuotes();toast("Orçamento excluído.");}}
 function quoteItemRow(item={},index=0){
   const products=data.products.filter(p=>p.active!==false);
   return '<tr data-item-row="'+index+'"><td><input class="item-description" data-field="description" maxlength="120" value="'+escapeHTML(item.description||"")+'" aria-label="Descrição do item"></td><td><input data-field="quantity" type="number" min="0.001" step="0.001" value="'+(item.quantity??1)+'" aria-label="Quantidade"></td><td><input data-field="unitPrice" type="number" min="0" step="0.01" value="'+((item.unitPriceCents??0)/100).toFixed(2)+'" aria-label="Preço unitário"></td><td><input data-field="unitCost" type="number" min="0" step="0.01" value="'+(item.unitCostCents==null?"":(item.unitCostCents/100).toFixed(2))+'" aria-label="Custo unitário"></td><td class="item-line-total">'+money(Math.round(Number(item.quantity||0)*Number(item.unitPriceCents||0)))+'</td><td><button type="button" class="table-action" data-remove-item aria-label="Remover item">×</button></td></tr>';
@@ -148,7 +152,7 @@ function openQuoteEditor(id){
       const discount={type:discountType,value:discountType==="fixed"?Math.round(discountValue*100):discountValue};
       const totals=calculateQuote(rows,discount);
       const record={...(quote||{}),id:quote?.id||crypto.randomUUID(),number:quote?.number||data.counters.quoteNumber,clientId:client.id,clientName:client.name,clientSnapshot:{name:client.name,document:client.document||"",phone:client.phone||"",email:client.email||"",address:client.address||""},items:rows.map(row=>({...row})),discount,...totals,status:quote?.status||"draft",createdAt:date,validUntil,payment:$("quotePayment").value.trim(),delivery:$("quoteDelivery").value.trim(),notes:$("quoteNotes").value.trim(),updatedAt:new Date().toISOString()};
-      if(quote)data.quotes=data.quotes.map(q=>q.id===quote.id?record:q);else{data.quotes.push(record);data.counters.quoteNumber=record.number+1;}
+      if(quote)updateQuote(data,quote.id,record);else createQuote(data,record);
       persist();close();setRoute("quotes");toast(quote?"Orçamento atualizado.":"Orçamento criado."); 
     }catch(error){toast(error.message||"Não foi possível salvar o orçamento.","error");}
   });
