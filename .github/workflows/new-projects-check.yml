@@ -14,6 +14,10 @@ on:
       - "fitlog/**"
       - "sorteiolab/**"
       - "textoria/**"
+      - "planify/**"
+      - "memorix/**"
+      - "habitflow/**"
+      - "infografix/**"
       - ".github/workflows/new-projects-check.yml"
   pull_request:
     paths:
@@ -45,7 +49,7 @@ jobs:
       - name: Check application JavaScript
         run: |
           set -e
-          for file in aulaflow/script.js qrstudio/script.js classtrack/script.js stocklite/script.js taskboard/script.js moneytrack/script.js textlab/script.js fitlog/script.js sorteiolab/script.js textoria/script.js; do
+          for file in aulaflow/script.js qrstudio/script.js classtrack/script.js stocklite/script.js taskboard/script.js moneytrack/script.js textlab/script.js fitlog/script.js sorteiolab/script.js textoria/script.js planify/script.js memorix/script.js habitflow/script.js infografix/script.js; do
             echo "Checking $file"
             node --check "$file"
           done
