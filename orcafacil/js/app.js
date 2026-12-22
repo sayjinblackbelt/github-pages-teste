@@ -1,4 +1,5 @@
 import {loadData,saveData} from "./storage.js";
+import {calculateQuote} from "./calculations.js";
 import {$,money,dateBR,statusLabel,statusClass,escapeHTML,todayISO,toast} from "./utils.js";
 let data=loadData();
 let currentRoute="dashboard";
@@ -89,8 +90,79 @@ function openModal(title,body,onSave){
   $("modalForm").addEventListener("submit",e=>{e.preventDefault();if(onSave()!==false)close();});
   root.querySelector("input")?.focus();
 }
-function openQuoteEditor(){toast("O editor de orçamentos será ativado na próxima etapa.","error");}
-function viewQuote(){toast("A visualização será ativada na etapa de orçamentos.","error");}
+function quoteItemRow(item={},index=0){
+  const products=data.products.filter(p=>p.active!==false);
+  return '<tr data-item-row="'+index+'"><td><input class="item-description" data-field="description" maxlength="120" value="'+escapeHTML(item.description||"")+'" aria-label="Descrição do item"></td><td><input data-field="quantity" type="number" min="0.001" step="0.001" value="'+(item.quantity??1)+'" aria-label="Quantidade"></td><td><input data-field="unitPrice" type="number" min="0" step="0.01" value="'+((item.unitPriceCents??0)/100).toFixed(2)+'" aria-label="Preço unitário"></td><td><input data-field="unitCost" type="number" min="0" step="0.01" value="'+(item.unitCostCents==null?"":(item.unitCostCents/100).toFixed(2))+'" aria-label="Custo unitário"></td><td class="item-line-total">'+money(Math.round(Number(item.quantity||0)*Number(item.unitPriceCents||0)))+'</td><td><button type="button" class="table-action" data-remove-item aria-label="Remover item">×</button></td></tr>';
+}
+function openQuoteEditor(id){
+  const existing=data.quotes.find(q=>q.id===id);
+  const quote=existing?JSON.parse(JSON.stringify(existing)):null;
+  if(!data.clients.length){toast("Cadastre um cliente antes de criar o orçamento.","error");setRoute("clients");return;}
+  const clientOptions=data.clients.map(c=>'<option value="'+c.id+'" '+(quote?.clientId===c.id?"selected":"")+'>'+escapeHTML(c.name)+'</option>').join("");
+  const items=quote?.items?.length?quote.items:[];
+  const today=quote?.createdAt?.slice(0,10)||todayISO();
+  const valid=quote?.validUntil||new Date(Date.now()+Number(data.settings.defaultValidity||7)*86400000).toISOString().slice(0,10);
+  const discount=quote?.discount||{type:"percentage",value:0};
+  const body='<div class="quote-builder"><div class="quote-main"><section class="subtle-card"><h3 class="section-title">Identificação</h3><div class="form-grid"><div class="field full"><label for="quoteClient">Cliente *</label><select id="quoteClient" required>'+clientOptions+'</select></div><div class="field"><label for="quoteDate">Data de emissão</label><input id="quoteDate" type="date" value="'+today+'" required></div><div class="field"><label for="quoteValidity">Validade até</label><input id="quoteValidity" type="date" value="'+valid+'" required></div></div></section><section class="subtle-card"><h3 class="section-title">Itens do orçamento</h3><div class="item-add-row"><select id="catalogPicker"><option value="">Selecionar item do catálogo...</option>'+data.products.filter(p=>p.active!==false).map(p=>'<option value="'+p.id+'">'+escapeHTML(p.name)+' — '+money(p.salePriceCents)+'</option>').join("")+'</select><button type="button" class="button button-secondary button-small" id="addCatalogItem">Adicionar</button><button type="button" class="button button-secondary button-small" id="addCustomItem">＋ Avulso</button></div><div class="table-wrap" style="margin-top:12px"><table class="quote-items"><thead><tr><th>DESCRIÇÃO</th><th>QTD.</th><th>PREÇO (R$)</th><th>CUSTO (R$)</th><th>TOTAL</th><th></th></tr></thead><tbody id="quoteItemsBody">'+items.map((it,i)=>quoteItemRow(it,i)).join("")+'</tbody></table></div><p class="hint">O preço e o custo são copiados para este orçamento. Alterações futuras no catálogo não modificam este registro.</p></section><section class="subtle-card"><h3 class="section-title">Condições comerciais</h3><div class="form-grid"><div class="field"><label for="quotePayment">Forma de pagamento</label><input id="quotePayment" maxlength="120" value="'+escapeHTML(quote?.payment||data.settings.defaultPayment||"A combinar")+'"></div><div class="field"><label for="quoteDelivery">Prazo de entrega</label><input id="quoteDelivery" maxlength="100" placeholder="Ex.: 5 dias úteis" value="'+escapeHTML(quote?.delivery||"")+'"></div><div class="field full"><label for="quoteNotes">Observações</label><textarea id="quoteNotes" maxlength="1000">'+escapeHTML(quote?.notes||"")+'</textarea></div></div></section></div><aside class="quote-aside"><section class="subtle-card"><h3 class="section-title">Resumo financeiro</h3><div class="field"><label for="discountType">Tipo de desconto</label><select id="discountType"><option value="percentage" '+(discount.type==="percentage"?"selected":"")+'>Percentual (%)</option><option value="fixed" '+(discount.type==="fixed"?"selected":"")+'>Valor fixo (R$)</option></select></div><div class="field" style="margin-top:10px"><label for="discountValue">Desconto</label><input id="discountValue" type="number" min="0" step="0.01" value="'+(discount.value??0)+'"></div><div class="form-divider"></div><div class="quote-totals"><div class="quote-total-row"><span>Subtotal</span><strong id="quoteSubtotal">R$ 0,00</strong></div><div class="quote-total-row"><span>Desconto</span><strong id="quoteDiscount">R$ 0,00</strong></div><div class="quote-total-row grand"><span>Total</span><strong id="quoteTotal">R$ 0,00</strong></div><div class="quote-total-row"><span>Custo estimado</span><strong id="quoteCost">—</strong></div><div class="quote-total-row"><span>Lucro estimado</span><strong id="quoteProfit">—</strong></div></div><p class="hint" id="costHint">O custo e o lucro serão calculados quando todos os itens tiverem custo interno informado.</p></section><section class="subtle-card"><h3 class="section-title">Salvar orçamento</h3><p class="hint">O orçamento será salvo como rascunho. Depois você poderá marcar como enviado, aprovado ou recusado.</p><button type="submit" form="quoteEditorForm" class="button button-primary" style="width:100%">Salvar orçamento</button></section></aside></div>';
+  $("modalRoot").innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-label="Editor de orçamento" style="width:min(100%,1000px)"><div class="modal-heading"><h2>'+(quote?"Editar orçamento #"+String(quote.number).padStart(6,"0"):"Novo orçamento")+'</h2><button class="modal-close" id="modalClose" aria-label="Fechar">×</button></div><form id="quoteEditorForm">'+body+'</form></div>';
+  const root=$("modalRoot"),close=()=>root.innerHTML="";
+  $("modalClose").addEventListener("click",close);root.addEventListener("click",e=>{if(e.target===root)close();},{once:true});
+  const tbody=$("quoteItemsBody");
+  const addRow=item=>{tbody.insertAdjacentHTML("beforeend",quoteItemRow(item,tbody.children.length));bindItemRow(tbody.lastElementChild);updateQuoteTotals();};
+  const bindItemRow=row=>{
+    row.querySelectorAll("input").forEach(input=>input.addEventListener("input",updateQuoteTotals));
+    row.querySelector("[data-remove-item]").addEventListener("click",()=>{row.remove();updateQuoteTotals();});
+  };
+  [...tbody.children].forEach(bindItemRow);
+  $("addCatalogItem").addEventListener("click",()=>{
+    const p=data.products.find(x=>x.id===$("catalogPicker").value);
+    if(!p){toast("Selecione um item do catálogo.","error");return;}
+    addRow({productId:p.id,description:p.name,quantity:1,unitPriceCents:p.salePriceCents,unitCostCents:p.costPriceCents??null});
+    $("catalogPicker").value="";
+  });
+  $("addCustomItem").addEventListener("click",()=>addRow({description:"",quantity:1,unitPriceCents:0,unitCostCents:null}));
+  $("discountType").addEventListener("change",updateQuoteTotals);$("discountValue").addEventListener("input",updateQuoteTotals);
+  function collectItems(){
+    return [...tbody.querySelectorAll("tr")].map(row=>({productId:null,description:row.querySelector('[data-field="description"]').value.trim(),quantity:Number(row.querySelector('[data-field="quantity"]').value),unitPriceCents:Math.round(Number(row.querySelector('[data-field="unitPrice"]').value)*100),unitCostCents:row.querySelector('[data-field="unitCost"]').value.trim()===""?null:Math.round(Number(row.querySelector('[data-field="unitCost"]').value)*100)}));
+  }
+  function updateQuoteTotals(){
+    try{
+      const rows=collectItems();const discount={type:$("discountType").value,value:$("discountType").value==="fixed"?Math.round(Number($("discountValue").value||0)*100):Number($("discountValue").value||0)};
+      const result=calculateQuote(rows,discount);
+      $("quoteSubtotal").textContent=money(result.subtotalCents);$("quoteDiscount").textContent=money(result.discountCents);$("quoteTotal").textContent=money(result.totalCents);$("quoteCost").textContent=result.totalCostCents===null?"—":money(result.totalCostCents);$("quoteProfit").textContent=result.profitCents===null?"—":money(result.profitCents);
+      $("costHint").textContent=result.totalCostCents===null?"Informe o custo interno de todos os itens para calcular lucro estimado.":"Estimativa interna; não aparece no documento comercial.";
+    }catch(error){$("quoteSubtotal").textContent="—";$("quoteDiscount").textContent="—";$("quoteTotal").textContent="—";$("quoteCost").textContent="—";$("quoteProfit").textContent="—";}
+  }
+  $("quoteEditorForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    try{
+      const client=data.clients.find(c=>c.id===$("quoteClient").value);if(!client)throw new Error("Selecione um cliente válido.");
+      const date=$("quoteDate").value,validUntil=$("quoteValidity").value;if(!date||!validUntil)throw new Error("Informe a emissão e a validade.");if(validUntil<date)throw new Error("A validade não pode ser anterior à emissão.");
+      const rows=collectItems();if(rows.some(x=>!x.description))throw new Error("Preencha a descrição de todos os itens.");
+      if(rows.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isSafeInteger(x.unitPriceCents)||x.unitPriceCents<0||(x.unitCostCents!==null&&(!Number.isSafeInteger(x.unitCostCents)||x.unitCostCents<0))))throw new Error("Confira quantidades, preços e custos dos itens.");
+      const discountType=$("discountType").value,discountValue=Number($("discountValue").value||0);
+      if(!Number.isFinite(discountValue)||discountValue<0)throw new Error("Informe um desconto válido.");
+      const discount={type:discountType,value:discountType==="fixed"?Math.round(discountValue*100):discountValue};
+      const totals=calculateQuote(rows,discount);
+      const record={...(quote||{}),id:quote?.id||crypto.randomUUID(),number:quote?.number||data.counters.quoteNumber,clientId:client.id,clientName:client.name,clientSnapshot:{name:client.name,document:client.document||"",phone:client.phone||"",email:client.email||"",address:client.address||""},items:rows.map(row=>({...row})),discount,...totals,status:quote?.status||"draft",createdAt:date,validUntil,payment:$("quotePayment").value.trim(),delivery:$("quoteDelivery").value.trim(),notes:$("quoteNotes").value.trim(),updatedAt:new Date().toISOString()};
+      if(quote)data.quotes=data.quotes.map(q=>q.id===quote.id?record:q);else{data.quotes.push(record);data.counters.quoteNumber=record.number+1;}
+      persist();close();setRoute("quotes");toast(quote?"Orçamento atualizado.":"Orçamento criado."); 
+    }catch(error){toast(error.message||"Não foi possível salvar o orçamento.","error");}
+  });
+  updateQuoteTotals();$("quoteClient").focus();
+}
+function buildQuoteDocument(q){
+  const client=q.clientSnapshot||data.clients.find(c=>c.id===q.clientId)||{name:q.clientName||"Cliente"};
+  const s=data.settings;
+  return '<div class="quote-document"><div class="document-top"><div><div class="document-brand">'+escapeHTML(s.businessName||"Meu negócio")+'</div><div class="document-meta">'+[s.businessPhone,s.businessEmail,s.businessAddress].filter(Boolean).map(escapeHTML).join(" · ")+'</div></div><div><div class="document-number">ORÇAMENTO #'+String(q.number).padStart(6,"0")+'</div><div class="document-meta">Emitido em '+dateBR(q.createdAt)+' · Válido até '+dateBR(q.validUntil)+'</div></div></div><section class="document-section"><h3>CLIENTE</h3><p><strong>'+escapeHTML(client.name||"")+'</strong></p><p>'+escapeHTML(client.document||"")+' '+escapeHTML(client.phone||"")+'</p><p>'+escapeHTML(client.email||"")+'</p><p>'+escapeHTML(client.address||"")+'</p></section><section class="document-section"><h3>ITENS DO ORÇAMENTO</h3><table class="document-table"><thead><tr><th>Descrição</th><th>Qtd.</th><th>Valor unitário</th><th>Total</th></tr></thead><tbody>'+q.items.map(i=>'<tr><td>'+escapeHTML(i.description)+'</td><td>'+i.quantity+'</td><td>'+money(i.unitPriceCents)+'</td><td>'+money(Math.round(i.quantity*i.unitPriceCents))+'</td></tr>').join("")+'</tbody></table></section><div class="document-grand-total"><span>TOTAL</span><span>'+money(q.totalCents)+'</span></div><section class="document-section"><h3>CONDIÇÕES COMERCIAIS</h3><p>Pagamento: '+escapeHTML(q.payment||"A combinar")+'</p><p>Prazo de entrega: '+escapeHTML(q.delivery||"A combinar")+'</p><p>Validade: '+dateBR(q.validUntil)+'</p>'+(q.notes?'<p>Observações: '+escapeHTML(q.notes)+'</p>':"")+'</section><div class="document-footer">Este orçamento é uma proposta comercial e não substitui documento fiscal ou contrato assinado.</div></div>';
+}
+function viewQuote(id){
+  const q=data.quotes.find(x=>x.id===id);if(!q)return;
+  const root=$("modalRoot");
+  root.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-label="Visualizar orçamento" style="width:min(100%,920px)"><div class="modal-heading no-print"><h2>Orçamento #'+String(q.number).padStart(6,"0")+'</h2><button class="modal-close" id="modalClose" aria-label="Fechar">×</button></div><div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px"><select id="viewStatus" class="filter-select"><option value="draft">Rascunho</option><option value="sent">Enviado</option><option value="approved">Aprovado</option><option value="rejected">Recusado</option></select><button class="button button-secondary" id="saveStatus">Atualizar situação</button><button class="button button-secondary" id="duplicateQuote">Duplicar</button><button class="button button-primary" id="printQuote">Imprimir / PDF</button></div>'+buildQuoteDocument(q)+'</div>';
+  const close=()=>root.innerHTML="";$("modalClose").addEventListener("click",close);root.addEventListener("click",e=>{if(e.target===root)close();},{once:true});$("viewStatus").value=q.status;$("saveStatus").addEventListener("click",()=>{q.status=$("viewStatus").value;q.updatedAt=new Date().toISOString();persist();setRoute("quotes");toast("Situação atualizada.");close();});$("duplicateQuote").addEventListener("click",()=>{const copy=JSON.parse(JSON.stringify(q));copy.id=crypto.randomUUID();copy.number=data.counters.quoteNumber++;copy.status="draft";copy.createdAt=todayISO();copy.validUntil=new Date(Date.now()+Number(data.settings.defaultValidity||7)*86400000).toISOString().slice(0,10);copy.updatedAt=new Date().toISOString();data.quotes.push(copy);persist();close();setRoute("quotes");toast("Orçamento duplicado como rascunho.");});$("printQuote").addEventListener("click",()=>window.print());
+}
+
 function bindShell(){
   document.querySelectorAll("[data-route]").forEach(a=>a.addEventListener("click",()=>setRoute(a.dataset.route)));
   $("mobileMenu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));
