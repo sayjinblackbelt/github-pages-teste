@@ -1,0 +1,35 @@
+name: OrçaFácil — Validação
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "orcafacil/**"
+      - ".github/workflows/orcafacil-check.yml"
+  pull_request:
+    paths:
+      - "orcafacil/**"
+      - ".github/workflows/orcafacil-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in orcafacil/js/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Run financial calculation tests
+        run: node --test orcafacil/tests/*.test.mjs
