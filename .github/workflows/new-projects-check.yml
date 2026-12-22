@@ -26,6 +26,7 @@ on:
       - "textlab/**"
       - "fitlog/**"
       - "sorteiolab/**"
+      - "textoria/**"
       - "orcafacil/**"
       - ".github/workflows/new-projects-check.yml"
   workflow_dispatch:
