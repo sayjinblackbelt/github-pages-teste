@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Textoria: editor com abas, caça-palavras e teste de proficiência em português, inglês e espanhol.">
+<title>Textoria — Escrever, descobrir, evoluir</title><link rel="stylesheet" href="style.css"><script defer src="script.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">T</span><span>textoria</span></a><div class="top-caption">ESCRITA · VOCABULÁRIO · PROFICIÊNCIA</div><button id="themeBtn" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">☼</button></header>
+<main class="shell">
+<section class="intro"><div><p class="eyebrow">SEU ESPAÇO DE LINGUAGEM</p><h1>Palavras abrem<br><em>possibilidades.</em></h1><p class="intro-copy">Escreva, explore vocabulário e acompanhe sua evolução na digitação em três idiomas.</p></div><div class="intro-orbit"><span>Escrever</span><b>↗</b><span>Aprender</span></div></section>
+<nav class="tabs" role="tablist" aria-label="Ferramentas Textoria">
+<button class="tab active" role="tab" aria-selected="true" data-tab="editor"><span>01</span> Editor de texto</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="wordsearch"><span>02</span> Caça-palavras</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="typing"><span>03</span> Teste de proficiência</button>
+</nav>
+<section id="panel-editor" class="tab-panel active" role="tabpanel">
+<div class="section-heading"><div><p class="eyebrow">ESPAÇO DE CRIAÇÃO</p><h2>Editor de texto</h2></div><div class="heading-actions"><button class="btn secondary" id="openFileBtn">Abrir .txt</button><input id="openFile" type="file" accept=".txt,.md,.csv,text/plain,text/markdown" hidden><button class="btn primary" id="newDoc">＋ Novo documento</button></div></div>
+<div class="editor-window">
+<div class="doc-tabs" id="docTabs"></div>
+<div class="toolbar" aria-label="Formatação"><button data-format="bold" title="Negrito"><b>B</b></button><button data-format="italic" title="Itálico"><i>I</i></button><button data-format="underline" title="Sublinhado"><u>U</u></button><i></i><button data-format="h1" title="Título">H1</button><button data-format="h2" title="Subtítulo">H2</button><button data-format="bullet" title="Lista">• Lista</button><button data-format="number" title="Lista numerada">1. Lista</button><i></i><button id="findBtn" title="Localizar e substituir">⌕ Localizar</button><span class="toolbar-spacer"></span><button id="downloadDoc" title="Baixar documento">↓ Exportar</button></div>
+<div class="findbar" id="findbar" hidden><input id="findText" placeholder="Localizar"><input id="replaceText" placeholder="Substituir por"><button class="btn secondary" id="replaceOne">Substituir</button><button class="btn secondary" id="replaceAll">Tudo</button><button class="icon-btn" id="closeFind" aria-label="Fechar">×</button></div>
+<textarea id="editorArea" spellcheck="true" placeholder="Comece a escrever suas ideias aqui…"></textarea>
+<div class="editor-footer"><span id="saveState">Salvo neste dispositivo</span><span><b id="wordCount">0</b> palavras · <b id="charCount">0</b> caracteres</span></div>
+</div>
+<p class="subtle-note">Seus documentos são salvos automaticamente neste navegador. Exporte uma cópia para fazer backup ou continuar em outro dispositivo.</p>
+</section>
+<section id="panel-wordsearch" class="tab-panel" role="tabpanel" hidden>
+<div class="section-heading"><div><p class="eyebrow">VOCABULÁRIO EM JOGO</p><h2>Caça-palavras</h2><p class="section-desc">Encontre as palavras escondidas. Selecione a primeira e a última letra.</p></div><div class="heading-actions"><select id="wordTheme" aria-label="Tema do caça-palavras"><option value="technology">Tecnologia</option><option value="nature">Natureza</option><option value="education">Educação</option></select><button class="btn primary" id="newPuzzle">Novo desafio ↻</button></div></div>
+<div class="puzzle-layout"><div class="puzzle-card"><div class="puzzle-meta"><span id="puzzleLabel">DESAFIO 01</span><span id="foundCount">0 / 10 encontradas</span></div><div id="puzzleGrid" class="puzzle-grid" aria-label="Grade do caça-palavras"></div><div class="puzzle-help">Clique em uma letra e depois na última letra da palavra. As palavras podem estar em qualquer direção.</div></div><aside class="word-card"><p class="eyebrow">PALAVRAS PARA ENCONTRAR</p><h3>Lista de busca</h3><div id="wordList" class="word-list"></div><div id="puzzleMessage" class="puzzle-message">Boa busca! Você consegue.</div></aside></div>
+</section>
+<section id="panel-typing" class="tab-panel" role="tabpanel" hidden>
+<div class="section-heading"><div><p class="eyebrow">AVALIAÇÃO DE DIGITAÇÃO</p><h2>Teste de proficiência</h2><p class="section-desc">Leia o trecho e digite exatamente o que aparece. O teste termina ao concluir o texto ou quando o tempo acabar.</p></div></div>
+<div class="test-controls">
+<label>Idioma<select id="language"><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option></select></label>
+<label>Nível<select id="level"><option value="A1">A1 · Iniciante</option><option value="A2">A2 · Básico</option><option value="B1" selected>B1 · Intermediário</option><option value="B2">B2 · Intermediário avançado</option><option value="C1">C1 · Avançado</option></select></label>
+<label>Tempo<select id="duration"><option value="1">1 minuto</option><option value="3" selected>3 minutos</option><option value="5">5 minutos</option></select></label>
+<button class="btn primary" id="newTest">Novo teste ↻</button>
+</div>
+<div class="test-stats"><div><small>TEMPO</small><strong id="timeLeft">03:00</strong></div><div><small>PRECISÃO</small><strong id="liveAccuracy">100%</strong></div><div><small>PALAVRAS/MIN</small><strong id="liveWpm">0</strong></div><div><small>PROGRESSO</small><strong id="liveProgress">0%</strong></div></div>
+<div class="typing-card">
+<div class="passage-head"><span id="passageMeta">PORTUGUÊS · B1</span><span id="passageProgress">0 / 0 caracteres</span></div>
+<div id="passage" class="passage" aria-label="Texto para digitação"></div>
+<div class="typing-divider"><span>ÁREA DE DIGITAÇÃO</span><span>O cronômetro começa no primeiro caractere</span></div>
+<textarea id="typingInput" placeholder="Clique aqui e comece a digitar o texto acima…" spellcheck="false" autocapitalize="off" autocomplete="off" disabled></textarea>
+<div class="typing-actions"><span id="typingHint">Selecione idioma, nível e duração para iniciar.</span><button class="btn secondary" id="resetTest">Reiniciar</button></div>
+</div>
+<div id="resultPanel" class="result-panel" hidden><div class="result-title"><p class="eyebrow">RESULTADO DO TESTE</p><h3 id="resultHeading">Teste concluído</h3></div><div class="result-grid"><div><small>NOTA FINAL</small><strong id="finalScore">—</strong><span>/ 100</span></div><div><small>PRECISÃO</small><strong id="finalAccuracy">—</strong></div><div><small>VELOCIDADE</small><strong id="finalWpm">—</strong><span>palavras/min</span></div><div><small>ACERTOS</small><strong id="finalCorrect">—</strong></div></div><p id="resultFeedback" class="result-feedback"></p><button class="btn primary" id="tryAgain">Fazer outro teste ↻</button></div>
+<p class="subtle-note">A nota avalia precisão da transcrição e velocidade de digitação. É um indicador de desempenho na tarefa, não uma certificação oficial de domínio do idioma.</p>
+</section>
+</main>
+<footer><span>TEXTORIA 1.0</span><span>Feito para escrever, aprender e praticar.</span><span>Seus dados ficam no dispositivo.</span></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>
