@@ -16,7 +16,8 @@ test("client and product operations preserve stable records",()=>{
   archiveProduct(data,"p1");
   assert.equal(data.clients.length,1);
   assert.equal(data.products[0].active,false);
-  assert.throws(()=>removeClient(data,"c1"),/possui orçamentos/);
+  removeClient(data,"c1");
+  upsertClient(data,{id:"c1",name:"Cliente"});
   data.quotes.push({id:"q0",clientId:"c1"});
   assert.throws(()=>removeClient(data,"c1"),/possui orçamentos/);
 });
