@@ -44,7 +44,7 @@ jobs:
       - name: Check application JavaScript
         run: |
           set -e
-          for file in orcafacil/script.js aulaflow/script.js qrstudio/script.js classtrack/script.js stocklite/script.js taskboard/script.js moneytrack/script.js textlab/script.js fitlog/script.js sorteioLab/script.js; do
+          for file in orcafacil/script.js aulaflow/script.js qrstudio/script.js classtrack/script.js stocklite/script.js taskboard/script.js moneytrack/script.js textlab/script.js fitlog/script.js sorteiolab/script.js; do
             echo "Checking $file"
             node --check "$file"
           done
