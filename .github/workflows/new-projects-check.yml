@@ -1,0 +1,38 @@
+name: New Projects — Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aulaflow/**"
+      - "qrstudio/**"
+      - "classtrack/**"
+      - "stocklite/**"
+      - ".github/workflows/new-projects-check.yml"
+  pull_request:
+    paths:
+      - "aulaflow/**"
+      - "qrstudio/**"
+      - "classtrack/**"
+      - "stocklite/**"
+      - ".github/workflows/new-projects-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check application JavaScript
+        run: |
+          set -e
+          for file in aulaflow/script.js qrstudio/script.js classtrack/script.js stocklite/script.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
