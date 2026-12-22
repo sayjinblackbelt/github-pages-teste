@@ -21,6 +21,10 @@ on:
       - ".github/workflows/new-projects-check.yml"
   pull_request:
     paths:
+      - "planify/**"
+      - "memorix/**"
+      - "habitflow/**"
+      - "infografix/**"
       - "aulaflow/**"
       - "qrstudio/**"
       - "classtrack/**"
