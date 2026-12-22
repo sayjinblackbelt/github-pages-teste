@@ -5,7 +5,7 @@ import {upsertProduct,archiveProduct as archiveCatalogProduct} from "./products.
 import {createQuote,updateQuote,removeQuote,duplicateQuote as duplicateQuoteRecord} from "./quotes.js";
 import {getDashboardMetrics,getRecentQuotes} from "./dashboard.js";
 import {updateSettings as mergeSettings} from "./settings.js";
-import {$,money,dateBR,statusLabel,statusClass,escapeHTML,todayISO,toast} from "./utils.js";
+import {$,money,dateBR,statusLabel,statusClass,escapeHTML,todayISO,addDaysISO,toast} from "./utils.js";
 let data=loadData();
 let currentRoute="dashboard";
 const routeTitles={dashboard:"Visão geral",quotes:"Orçamentos",clients:"Clientes",products:"Catálogo",settings:"Configurações"};
