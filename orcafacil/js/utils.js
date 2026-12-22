@@ -5,7 +5,8 @@ export const toCents = value => Math.round((Number(value)||0)*100);
 export const fromCents = cents => (Number(cents)||0)/100;
 export const escapeHTML = value => String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 export const dateBR = value => value?new Intl.DateTimeFormat("pt-BR").format(new Date(value+"T12:00:00")):"—";
-export const todayISO = () => new Date().toISOString().slice(0,10);
+export const todayISO = () => {const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+export const addDaysISO = days => {const d=new Date();d.setDate(d.getDate()+Number(days||0));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 export const statusLabel = status => ({draft:"Rascunho",sent:"Enviado",approved:"Aprovado",rejected:"Recusado"}[status]||"Rascunho");
 export const statusClass = status => ({draft:"status-draft",sent:"status-sent",approved:"status-approved",rejected:"status-rejected"}[status]||"status-draft");
 export function toast(message,type="success"){
