@@ -98,8 +98,7 @@ function openModal(title,body,onSave){
 }
 function deleteQuote(id){if(confirm("Excluir este orçamento? Esta ação não pode ser desfeita.")){removeQuote(data,id);persist();renderQuotes();toast("Orçamento excluído.");}}
 function quoteItemRow(item={},index=0){
-  const products=data.products.filter(p=>p.active!==false);
-  return '<tr data-item-row="'+index+'"><td><input class="item-description" data-field="description" maxlength="120" value="'+escapeHTML(item.description||"")+'" aria-label="Descrição do item"></td><td><input data-field="quantity" type="number" min="0.001" step="0.001" value="'+(item.quantity??1)+'" aria-label="Quantidade"></td><td><input data-field="unitPrice" type="number" min="0" step="0.01" value="'+((item.unitPriceCents??0)/100).toFixed(2)+'" aria-label="Preço unitário"></td><td><input data-field="unitCost" type="number" min="0" step="0.01" value="'+(item.unitCostCents==null?"":(item.unitCostCents/100).toFixed(2))+'" aria-label="Custo unitário"></td><td class="item-line-total">'+money(Math.round(Number(item.quantity||0)*Number(item.unitPriceCents||0)))+'</td><td><button type="button" class="table-action" data-remove-item aria-label="Remover item">×</button></td></tr>';
+  return '<tr data-item-row="'+index+'" data-product-id="'+escapeHTML(item.productId||"")+'"><td><input class="item-description" data-field="description" maxlength="120" value="'+escapeHTML(item.description||"")+'" aria-label="Descrição do item"></td><td><input data-field="quantity" type="number" min="0.001" step="0.001" value="'+(item.quantity??1)+'" aria-label="Quantidade"></td><td><input data-field="unitPrice" type="number" min="0" step="0.01" value="'+((item.unitPriceCents??0)/100).toFixed(2)+'" aria-label="Preço unitário"></td><td><input data-field="unitCost" type="number" min="0" step="0.01" value="'+(item.unitCostCents==null?"":(item.unitCostCents/100).toFixed(2))+'" aria-label="Custo unitário"></td><td class="item-line-total">'+money(Math.round(Number(item.quantity||0)*Number(item.unitPriceCents||0)))+'</td><td><button type="button" class="table-action" data-remove-item aria-label="Remover item">×</button></td></tr>';
 }
 function openQuoteEditor(id){
   const existing=data.quotes.find(q=>q.id===id);
@@ -130,7 +129,7 @@ function openQuoteEditor(id){
   $("addCustomItem").addEventListener("click",()=>addRow({description:"",quantity:1,unitPriceCents:0,unitCostCents:null}));
   $("discountType").addEventListener("change",updateQuoteTotals);$("discountValue").addEventListener("input",updateQuoteTotals);
   function collectItems(){
-    return [...tbody.querySelectorAll("tr")].map(row=>({productId:null,description:row.querySelector('[data-field="description"]').value.trim(),quantity:Number(row.querySelector('[data-field="quantity"]').value),unitPriceCents:Math.round(Number(row.querySelector('[data-field="unitPrice"]').value)*100),unitCostCents:row.querySelector('[data-field="unitCost"]').value.trim()===""?null:Math.round(Number(row.querySelector('[data-field="unitCost"]').value)*100)}));
+    return [...tbody.querySelectorAll("tr")].map(row=>({productId:row.dataset.productId||null,description:row.querySelector('[data-field="description"]').value.trim(),quantity:Number(row.querySelector('[data-field="quantity"]').value),unitPriceCents:Math.round(Number(row.querySelector('[data-field="unitPrice"]').value)*100),unitCostCents:row.querySelector('[data-field="unitCost"]').value.trim()===""?null:Math.round(Number(row.querySelector('[data-field="unitCost"]').value)*100)}));
   }
   function updateQuoteTotals(){
     try{
