@@ -1,0 +1,2 @@
+export function upsertClient(data,record){const index=data.clients.findIndex(c=>c.id===record.id);if(index>=0)data.clients[index]=record;else data.clients.push(record);return record;}
+export function removeClient(data,id){if(data.quotes.some(q=>q.clientId===id))throw new Error("Este cliente possui orçamentos. Preserve o cadastro para manter o histórico.");data.clients=data.clients.filter(c=>c.id!==id);}
