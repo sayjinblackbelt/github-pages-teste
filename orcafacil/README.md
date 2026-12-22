@@ -27,7 +27,17 @@ orcafacil/
 ├── js/
 │   ├── app.js
 │   ├── storage.js
+│   ├── clients.js
+│   ├── products.js
+│   ├── quotes.js
+│   ├── calculations.js
+│   ├── dashboard.js
+│   ├── settings.js
+│   ├── backup.js
 │   └── utils.js
+├── tests/
+│   └── calculations.test.mjs
+├── package.json
 └── README.md
 ```
 
@@ -38,7 +48,7 @@ orcafacil/
 3. Catálogo permanente de produtos e serviços.
 4. Criação, edição, duplicação e acompanhamento de orçamentos.
 5. Documento comercial para impressão/PDF.
-6. Configurações comerciais e backup/restauração.
+6. Configurações comerciais e backup/restauração.\n\n## Testes\n\nO workflow **OrçaFácil — Validação** verifica a sintaxe dos módulos JavaScript e executa testes automatizados do motor financeiro com Node.js.
 
 ## Dados e privacidade
 
